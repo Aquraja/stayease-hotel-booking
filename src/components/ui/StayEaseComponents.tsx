@@ -221,7 +221,7 @@ PriceDisplay.displayName = "PriceDisplay";
 // BADGE STATUS COMPONENT
 // ============================================================================
 
-type StatusType = "pending" | "confirmed" | "checked_in" | "checked_out" | "completed" | "cancelled";
+type StatusType = "pending" | "paid" | "confirmed" | "checked_in" | "checked_out" | "completed" | "cancelled";
 
 interface StatusBadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
   status: StatusType;
@@ -230,6 +230,7 @@ interface StatusBadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
 
 const statusConfig: Record<StatusType, { label: string; variant: BadgeVariant }> = {
   pending: { label: "Pending", variant: "warning" },
+  paid: { label: "Paid", variant: "success" },
   confirmed: { label: "Confirmed", variant: "primary" },
   checked_in: { label: "Checked In", variant: "primary" },
   checked_out: { label: "Checked Out", variant: "default" },
