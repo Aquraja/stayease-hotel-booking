@@ -1,0 +1,274 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String        @id @default(cuid())
+  email        String        @unique
+  name         String
+  password     String
+  phone        String?
+  address      String?
+  role         Role          @default(GUEST)
+  isActive     Boolean       @default(true)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  bookings     Booking[]
+  reviews      Review[]
+  activityLogs ActivityLog[]
+  @@map("users")
+}
+
+enum Role {
+  ADMIN
+  MANAGER
+  PETUGAS
+  GUEST
+}
+
+model Hotel {
+  id            String    @id @default(cuid())
+  name          String
+  description   String?
+  address       String
+  city          String
+  province      String
+  country       String
+  zipCode       String?
+  phone         String
+  email         String
+  checkInTime   String    @default("14:00")
+  checkOutTime  String    @default("12:00")
+  currency      String    @default("IDR")
+  timezone      String    @default("Asia/Jakarta")
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  rooms         Room[]
+  amenities     Amenity[]
+  @@map("hotels")
+}
+
+model RoomType {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  description String?
+  maxGuests   Int
+  basePrice   Float
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  rooms       Room[]
+  @@map("room_types")
+}
+
+model Amenity {
+  id        String        @id @default(cuid())
+  name      String
+  icon      String?
+  hotelId   String
+  createdAt DateTime      @default(now())
+  hotel     Hotel         @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+  rooms     RoomAmenity[]
+  @@unique([hotelId, name])
+  @@map("amenities")
+}
+
+model Room {
+  id          String          @id @default(cuid())
+  roomNumber  String
+  hotelId     String
+  roomTypeId  String
+  floor       Int
+  status      RoomStatus      @default(AVAILABLE)
+  description String?
+  price       Float
+  maxGuests   Int
+  images      String[]
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  hotel       Hotel           @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+  roomType    RoomType        @relation(fields: [roomTypeId], references: [id])
+  amenities   RoomAmenity[]
+  bookingItems BookingItem[]
+  statusLogs  RoomStatusLog[]
+  reviews     Review[]
+  @@unique([hotelId, roomNumber])
+  @@index([roomTypeId])
+  @@index([status])
+  @@map("rooms")
+}
+
+enum RoomStatus {
+  AVAILABLE
+  OCCUPIED
+  CLEANING
+  MAINTENANCE
+  DO_NOT_DISTURB
+  RESERVED
+}
+
+model RoomAmenity {
+  id        String   @id @default(cuid())
+  roomId    String
+  amenityId String
+  createdAt DateTime @default(now())
+  room      Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  amenity   Amenity  @relation(fields: [amenityId], references: [id], onDelete: Cascade)
+  @@unique([roomId, amenityId])
+  @@map("room_amenities")
+}
+
+model RoomStatusLog {
+  id        String     @id @default(cuid())
+  roomId    String
+  status    RoomStatus
+  reason    String?
+  notes     String?
+  createdAt DateTime   @default(now())
+  room      Room       @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  @@index([roomId])
+  @@index([createdAt])
+  @@map("room_status_logs")
+}
+
+model Booking {
+  id              String         @id @default(cuid())
+  bookingCode     String         @unique
+  userId          String
+  checkInDate     DateTime
+  checkOutDate    DateTime
+  totalGuests     Int
+  totalPrice      Float
+  status          BookingStatus  @default(PENDING)
+  specialRequests String?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  user            User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items           BookingItem[]
+  payment         Payment?
+  checkInLog      CheckInLog?
+  checkOutLog     CheckOutLog?
+  @@index([userId])
+  @@index([status])
+  @@index([checkInDate])
+  @@index([checkOutDate])
+  @@map("bookings")
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CHECKED_IN
+  CHECKED_OUT
+  COMPLETED
+  CANCELLED
+}
+
+model BookingItem {
+  id        String   @id @default(cuid())
+  bookingId String
+  roomId    String
+  price     Float
+  nights    Int
+  createdAt DateTime @default(now())
+  booking   Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  room      Room     @relation(fields: [roomId], references: [id])
+  @@index([bookingId])
+  @@index([roomId])
+  @@map("booking_items")
+}
+
+model Payment {
+  id              String        @id @default(cuid())
+  bookingId       String        @unique
+  amount          Float
+  currency        String        @default("IDR")
+  status          PaymentStatus @default(PENDING)
+  paymentMethod   String?
+  transactionId   String?
+  transactionTime DateTime?
+  expiryTime      DateTime?
+  paidAt          DateTime?
+  invoice         String?
+  metadata        String?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  booking         Booking       @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  @@index([status])
+  @@map("payments")
+}
+
+enum PaymentStatus {
+  PENDING
+  PROCESSING
+  PAID
+  FAILED
+  EXPIRED
+  REFUNDED
+}
+
+model CheckInLog {
+  id        String   @id @default(cuid())
+  bookingId String   @unique
+  checkInAt DateTime @default(now())
+  notes     String?
+  createdAt DateTime @default(now())
+  booking   Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  @@map("check_in_logs")
+}
+
+model CheckOutLog {
+  id          String   @id @default(cuid())
+  bookingId   String   @unique
+  checkOutAt  DateTime @default(now())
+  notes       String?
+  finalCharge Float?
+  createdAt   DateTime @default(now())
+  booking     Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  @@map("check_out_logs")
+}
+
+model Review {
+  id        String   @id @default(cuid())
+  userId    String
+  roomId    String
+  rating    Int
+  title     String?
+  comment   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  room      Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  @@index([userId])
+  @@index([roomId])
+  @@map("reviews")
+}
+
+model ActivityLog {
+  id        String   @id @default(cuid())
+  userId    String
+  action    String
+  entity    String
+  entityId  String
+  details   String?
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId])
+  @@index([action])
+  @@index([createdAt])
+  @@map("activity_logs")
+}
+
+model SystemSettings {
+  id          String   @id @default(cuid())
+  key         String   @unique
+  value       String
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  @@map("system_settings")
+}
