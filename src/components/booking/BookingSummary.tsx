@@ -7,6 +7,7 @@ export interface BookingSummaryProps {
   checkOutDate: Date;
   nights: number;
   pricePerNight: number;
+  guests?: number;
   taxPercentage?: number;
 }
 
@@ -16,6 +17,7 @@ export function BookingSummary({
   checkOutDate,
   nights,
   pricePerNight,
+  guests,
   taxPercentage = 10,
 }: BookingSummaryProps) {
   const roomTotal = pricePerNight * nights;
@@ -31,6 +33,7 @@ export function BookingSummary({
         <p className="mt-2 text-sm text-gray-600">
           {format(checkInDate, "dd MMM")} - {format(checkOutDate, "dd MMM yyyy")} &bull;{" "}
           {nights} {nights === 1 ? "night" : "nights"}
+          {guests ? ` · ${guests} ${guests === 1 ? "guest" : "guests"}` : ""}
         </p>
       </section>
 

@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
 import { BookingSchema } from "@/lib/schemas";
-import { calculateNights, calculateTotalPrice, generateBookingCode } from "@/lib/utils";
+import { calculateNights, generateBookingCode } from "@/lib/utils";
 
 export async function POST(req: NextRequest) {
   try {
@@ -43,7 +43,8 @@ export async function POST(req: NextRequest) {
         price: room.price,
         nights
       }));
-      const totalPrice = bookingItems.reduce((sum, item) => sum + calculateTotalPrice(item.price, nights), 0);
+      const subtotal = bookingItems.reduce((sum, item) => sum + item.price * item.nights, 0);
+      const totalPrice = subtotal + Math.round(subtotal * 0.1);
       return transaction.booking.create({
         data: {
           bookingCode: generateBookingCode(),

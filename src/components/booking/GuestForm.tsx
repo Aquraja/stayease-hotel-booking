@@ -36,13 +36,13 @@ export function GuestForm({ onSubmit }: GuestFormProps) {
     <Card className="p-6">
       <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         <div>
-          <label className="block text-xs font-semibold text-slate-900 mb-2">
+          <label className="mb-2 block text-caption font-semibold text-stayease-ink">
             Full Name *
           </label>
           <input
             type="text"
             placeholder="Enter your full name"
-            className="w-full px-4 py-2 border border-slate-200 rounded-md focus:outline-none focus:ring-2 focus:ring-primary"
+            className="w-full rounded-lg border border-stayease-border bg-white px-4 py-3 text-sm text-stayease-ink outline-none focus:border-stayease-primary focus:ring-2 focus:ring-stayease-primary"
             {...register("fullName", {
               required: "Full name is required.",
               validate: (value) =>
@@ -50,18 +50,18 @@ export function GuestForm({ onSubmit }: GuestFormProps) {
             })}
           />
           {errors.fullName && (
-            <p className="text-xs text-red-600 mt-1">{errors.fullName.message}</p>
+            <p className="mt-1 text-xs text-stayease-danger">{errors.fullName.message}</p>
           )}
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-slate-900 mb-2">
+          <label className="mb-2 block text-caption font-semibold text-stayease-ink">
             Email *
           </label>
           <input
             type="email"
             placeholder="you@example.com"
-            className="w-full px-4 py-2 border border-slate-200 rounded-md focus:outline-none focus:ring-2 focus:ring-primary"
+            className="w-full rounded-lg border border-stayease-border bg-white px-4 py-3 text-sm text-stayease-ink outline-none focus:border-stayease-primary focus:ring-2 focus:ring-stayease-primary"
             {...register("email", {
               required: "Email is required.",
               pattern: {
@@ -71,18 +71,18 @@ export function GuestForm({ onSubmit }: GuestFormProps) {
             })}
           />
           {errors.email && (
-            <p className="text-xs text-red-600 mt-1">{errors.email.message}</p>
+            <p className="mt-1 text-xs text-stayease-danger">{errors.email.message}</p>
           )}
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-slate-900 mb-2">
+          <label className="mb-2 block text-caption font-semibold text-stayease-ink">
             Phone Number *
           </label>
           <input
             type="tel"
             placeholder="08123456789"
-            className="w-full px-4 py-2 border border-slate-200 rounded-md focus:outline-none focus:ring-2 focus:ring-primary"
+            className="w-full rounded-lg border border-stayease-border bg-white px-4 py-3 text-sm text-stayease-ink outline-none focus:border-stayease-primary focus:ring-2 focus:ring-stayease-primary"
             {...register("phone", {
               required: "Phone number is required.",
               validate: (value) =>
@@ -91,19 +91,19 @@ export function GuestForm({ onSubmit }: GuestFormProps) {
             })}
           />
           {errors.phone && (
-            <p className="text-xs text-red-600 mt-1">{errors.phone.message}</p>
+            <p className="mt-1 text-xs text-stayease-danger">{errors.phone.message}</p>
           )}
         </div>
 
         <div>
-          <label htmlFor="specialRequest" className="block text-xs font-semibold text-slate-900 mb-2">
+          <label htmlFor="specialRequest" className="mb-2 block text-caption font-semibold text-stayease-ink">
             Special Request (optional)
           </label>
           <textarea
             id="specialRequest"
             rows={4}
             placeholder="Add any requests for your stay"
-            className="w-full px-4 py-2 border border-slate-200 rounded-md focus:outline-none focus:ring-2 focus:ring-primary"
+            className="w-full rounded-lg border border-stayease-border bg-white px-4 py-3 text-sm text-stayease-ink outline-none focus:border-stayease-primary focus:ring-2 focus:ring-stayease-primary"
             {...register("specialRequest")}
           />
         </div>

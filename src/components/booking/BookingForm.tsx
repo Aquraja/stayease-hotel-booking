@@ -112,8 +112,8 @@ export function BookingForm({
   }
 
   if (status === "loading" || loading) return <main className="mx-auto max-w-3xl px-4"><LoadingSpinner label="Menyiapkan pemesanan..." /></main>;
-  if (!roomId) return <main className="mx-auto max-w-3xl px-4 py-16"><Card className="p-8 text-center"><h1 className="text-2xl font-bold">Pilih kamar terlebih dahulu</h1><p className="mt-2 text-slate-600">Pilih kamar sebelum melanjutkan pemesanan.</p><Link href="/browse" className="mt-5 inline-block font-semibold text-teal-800 underline">Jelajahi kamar</Link></Card></main>;
-  if (!room) return <main className="mx-auto max-w-3xl px-4 py-16"><Alert>{error || "Informasi kamar tidak tersedia."}</Alert><Link href="/browse" className="mt-5 inline-block text-teal-800 underline">Kembali ke daftar kamar</Link></main>;
+  if (!roomId) return <main className="mx-auto max-w-3xl px-4 py-16"><Card className="p-8 text-center"><h1 className="text-2xl font-bold">Pilih kamar terlebih dahulu</h1><p className="mt-2 text-slate-600">Pilih kamar sebelum melanjutkan pemesanan.</p><Link href="/rooms" className="mt-5 inline-block font-semibold text-stayease-primary underline">Jelajahi kamar</Link></Card></main>;
+  if (!room) return <main className="mx-auto max-w-3xl px-4 py-16"><Alert>{error || "Informasi kamar tidak tersedia."}</Alert><Link href="/rooms" className="mt-5 inline-block text-stayease-primary underline">Kembali ke daftar kamar</Link></main>;
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
@@ -148,7 +148,7 @@ export function BookingForm({
           </form>
         </Card>
         <Card className="h-fit p-5 sm:p-7">
-          <p className="text-sm font-semibold uppercase tracking-widest text-teal-800">Ringkasan kamar</p>
+          <p className="text-sm font-semibold uppercase tracking-widest text-stayease-primary">Ringkasan kamar</p>
           <h2 className="mt-3 text-xl font-bold">{room.roomType.name} · Kamar {room.roomNumber}</h2>
           <div className="mt-6 space-y-3 border-b border-slate-200 pb-5 text-sm">
             <div className="flex justify-between gap-4"><span className="text-slate-600">Check-in</span><span>{checkInDate || "Pilih tanggal"}</span></div>

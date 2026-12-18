@@ -4,10 +4,10 @@ import { Card, PriceDisplay } from '@/components/ui';
 
 interface RoomInfoProps {
   name: string;
-  rating: number;
+  rating: number | null;
   bedType: string;
   guests: number;
-  size: number;
+  size?: number;
   price: number;
   amenities: string[];
   description: string;
@@ -28,7 +28,7 @@ export default function RoomInfo({
       {/* Header */}
       <div className="space-y-2">
         <h1 className="text-2xl font-bold text-slate-900">{name}</h1>
-        <p className="font-semibold text-stayease-primary">★ {rating} / 5</p>
+        <p className="font-semibold text-stayease-primary">{rating === null ? "New room" : `★ ${rating.toFixed(1)} / 5`}</p>
       </div>
 
       <div className="border-t border-slate-200" />
@@ -36,7 +36,7 @@ export default function RoomInfo({
       {/* Specs */}
       <div>
         <p className="text-slate-700">
-          {bedType} • {guests} {guests === 1 ? 'guest' : 'guests'} • {size} m² • City view
+          {bedType} • {guests} {guests === 1 ? 'guest' : 'guests'}{size ? ` • ${size} m²` : ""}
         </p>
       </div>
 

@@ -5,6 +5,8 @@ import { db } from "@/lib/db";
 import { formatDate, formatPrice } from "@/lib/utils";
 import { SiteLayout } from "@/components/common/SiteLayout";
 import { Card } from "@/components/ui/Card";
+import { DashboardOverview } from "@/components/dashboard/DashboardOverview";
+import { DashboardFrame } from "@/components/dashboard/DashboardFrame";
 
 export const dynamic = "force-dynamic";
 
@@ -24,9 +26,9 @@ export default async function DashboardPage() {
     });
 
     return (
-      <SiteLayout>
+      <DashboardFrame role="GUEST" activeMenu="My bookings" userName={session.user.name ?? "Customer"} userEmail={session.user.email ?? undefined}>
         <main className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
-          <p className="text-sm font-semibold uppercase tracking-widest text-teal-800">StayEase</p>
+          <p className="text-sm font-semibold uppercase tracking-widest text-stayease-primary">StayEase</p>
           <h1 className="mt-2 text-3xl font-bold">Pemesanan saya</h1>
           {bookings.length ? (
             <div className="mt-7 grid gap-4">
@@ -44,37 +46,94 @@ export default async function DashboardPage() {
           ) : (
             <Card className="mt-7 p-8 text-center">
               <p className="font-semibold">Belum ada pemesanan.</p>
-              <Link href="/browse" className="mt-4 inline-block font-semibold text-teal-800 hover:underline">Jelajahi kamar</Link>
+              <Link href="/rooms" className="mt-4 inline-block font-semibold text-stayease-primary hover:underline">Jelajahi kamar</Link>
             </Card>
           )}
         </main>
-      </SiteLayout>
+      </DashboardFrame>
     );
   }
 
   if (role === "ADMIN") {
-    const [guestCount, bookingCount, roomCount] = await Promise.all([
-      db.user.count({ where: { role: "GUEST" } }),
+    const now = new Date();
+    const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+    const nextMonthStart = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+    const previousMonthStart = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+    const activityStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - 13));
+    const activityEnd = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1));
+    const [bookingCount, roomCount, occupiedRooms, previousTotalBookings, currentMonthRevenue, previousMonthRevenue, pendingPayments, recentBookings, activityBookings] = await Promise.all([
       db.booking.count(),
-      db.room.count()
+      db.room.count(),
+      db.room.count({ where: { status: "OCCUPIED" } }),
+      db.booking.count({ where: { createdAt: { lt: monthStart } } }),
+      db.payment.aggregate({
+        where: { status: "PAID", paidAt: { gte: monthStart, lt: nextMonthStart } },
+        _sum: { amount: true }
+      }),
+      db.payment.aggregate({
+        where: { status: "PAID", paidAt: { gte: previousMonthStart, lt: monthStart } },
+        _sum: { amount: true }
+      }),
+      db.payment.count({ where: { status: "PENDING" } }),
+      db.booking.findMany({
+        include: {
+          user: { select: { name: true } },
+          items: { include: { room: { select: { roomNumber: true } } } }
+        },
+        orderBy: { createdAt: "desc" },
+        take: 3
+      }),
+      db.booking.findMany({
+        where: { createdAt: { gte: activityStart, lt: activityEnd } },
+        select: { createdAt: true }
+      })
     ]);
+    const activityCounts = new Map<string, number>();
+    activityBookings.forEach(({ createdAt }) => {
+      const date = createdAt.toISOString().slice(0, 10);
+      activityCounts.set(date, (activityCounts.get(date) ?? 0) + 1);
+    });
+    const bookingActivity = Array.from({ length: 14 }, (_, index) => {
+      const date = new Date(activityStart.getTime() + index * 24 * 60 * 60 * 1000)
+        .toISOString()
+        .slice(0, 10);
+      return { date, value: activityCounts.get(date) ?? 0 };
+    });
+
+    const getTrend = (current: number, previous: number) => {
+      if (previous === 0) return {};
+      const difference = current - previous;
+      return {
+        change: Math.abs((difference / previous) * 100),
+        changeType: difference >= 0 ? "increase" as const : "decrease" as const
+      };
+    };
 
     return (
-      <SiteLayout>
-        <main className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
-          <p className="text-sm font-semibold uppercase tracking-widest text-teal-800">StayEase · Admin</p>
-          <h1 className="mt-2 text-3xl font-bold">Ringkasan hotel</h1>
-          <div className="mt-7 grid gap-4 sm:grid-cols-3">
-            {[["Tamu terdaftar", guestCount], ["Total pemesanan", bookingCount], ["Total kamar", roomCount]].map(([label, count]) => (
-              <Card key={label} className="p-5"><p className="text-sm text-slate-600">{label}</p><p className="mt-2 text-3xl font-bold">{count}</p></Card>
-            ))}
-          </div>
-          <div className="mt-7 flex flex-wrap gap-3">
-            <Link href="/admin" className="rounded-lg bg-slate-900 px-4 py-2.5 font-semibold text-white">Area admin</Link>
-            <Link href="/browse" className="rounded-lg border border-slate-300 px-4 py-2.5 font-semibold">Lihat kamar</Link>
-          </div>
-        </main>
-      </SiteLayout>
+      <DashboardOverview
+        userName={session.user.name ?? "Admin"}
+        userEmail={session.user.email ?? undefined}
+        userRole={role}
+        bookingCount={bookingCount}
+        bookingTrend={getTrend(bookingCount, previousTotalBookings)}
+        occupancyRate={roomCount ? Math.round((occupiedRooms / roomCount) * 100) : 0}
+        occupiedRooms={occupiedRooms}
+        roomCount={roomCount}
+        monthlyRevenue={currentMonthRevenue._sum.amount ?? 0}
+        revenueTrend={getTrend(
+          currentMonthRevenue._sum.amount ?? 0,
+          previousMonthRevenue._sum.amount ?? 0
+        )}
+        pendingPayments={pendingPayments}
+        recentBookings={recentBookings.map((booking) => ({
+          id: booking.bookingCode,
+          guest: booking.user.name,
+          room: booking.items.map((item) => item.room.roomNumber).join(", ") || "—",
+          status: booking.status,
+          date: formatDate(booking.createdAt)
+        }))}
+        bookingActivity={bookingActivity}
+      />
     );
   }
 
@@ -89,7 +148,7 @@ export default async function DashboardPage() {
   return (
     <SiteLayout>
       <main className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
-        <p className="text-sm font-semibold uppercase tracking-widest text-teal-800">StayEase · Manager</p>
+        <p className="text-sm font-semibold uppercase tracking-widest text-stayease-primary">StayEase · Manager</p>
         <h1 className="mt-2 text-3xl font-bold">Ringkasan operasional</h1>
         <div className="mt-7 grid gap-4 sm:grid-cols-3">
           <Card className="p-5"><p className="text-sm text-slate-600">Pendapatan terbayar</p><p className="mt-2 text-2xl font-bold">{formatPrice(revenue._sum.totalPrice ?? 0)}</p></Card>

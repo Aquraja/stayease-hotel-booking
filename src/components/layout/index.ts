@@ -1,2 +1,10 @@
 export { Header } from './Header';
-export { SiteFooter as Footer } from '@/components/common/SiteLayout';
+export { Footer } from './Footer';
+export {
+  AuthLayout,
+  PublicLayout,
+  AdminDashboardLayout,
+  ManagerDashboardLayout,
+  StaffDashboardLayout,
+  CustomerDashboardLayout,
+} from './RoleLayouts';

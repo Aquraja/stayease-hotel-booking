@@ -1,37 +1,36 @@
-import Link from "next/link";
-import { Button } from "@/components/ui/Button";
+import type { ReactNode } from "react";
 
 export interface HeroBannerProps {
   backgroundImage?: string;
   className?: string;
+  children?: ReactNode;
 }
 
 export function HeroBanner({
-  backgroundImage = "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1800&q=85",
   className = "",
+  children,
 }: HeroBannerProps) {
   return (
     <section
-      className={`relative flex min-h-[360px] items-center bg-cover bg-center px-6 py-[60px] text-white ${className}`}
-      style={{ backgroundImage: `linear-gradient(rgba(0,0,0,0.40), rgba(0,0,0,0.40)), url("${backgroundImage}")` }}
+      className={`relative flex min-h-[560px] items-center overflow-hidden bg-[#30271F] px-6 py-16 text-white sm:min-h-[600px] ${className}`}
     >
-      <div className="mx-auto w-full max-w-7xl text-center md:text-left">
-        <h1 className="mx-auto max-w-3xl text-display md:mx-0">
-          Find Your Perfect Stay, Feel at Home
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 bg-cover bg-center"
+        style={{
+          backgroundImage:
+            'linear-gradient(90deg, rgba(46,38,29,.92) 0%, rgba(46,38,29,.70) 48%, rgba(46,38,29,.22) 100%), url("https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1800&q=88")',
+        }}
+      />
+      <div className="relative mx-auto w-full max-w-[1200px] text-left">
+        <p className="mb-5 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#E0C875]">STAYEASE HOTEL · THOUGHTFUL HOSPITALITY</p>
+        <h1 className="max-w-[620px] font-serif text-[44px] font-bold leading-[1.02] text-white sm:text-[64px]">
+          A better stay starts here.
         </h1>
-        <p className="mx-auto mt-4 max-w-2xl text-body md:mx-0">
-          Discover thoughtful hospitality, beautiful spaces, and the comfort of feeling right at home.
+        <p className="mt-5 max-w-[500px] text-[18px] leading-7 text-[#E8E6E2]">
+          Find comfort, convenience, and thoughtful hospitality in one place.
         </p>
-        <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row md:justify-start">
-          <Link href="/browse">
-            <Button className="w-full sm:w-auto">Explore Rooms</Button>
-          </Link>
-          <Link href="/hotel">
-            <Button variant="secondary" className="w-full border-white bg-transparent text-white hover:bg-white/10 sm:w-auto">
-              Discover More
-            </Button>
-          </Link>
-        </div>
+        {children && <div className="mt-10 max-w-[850px]">{children}</div>}
       </div>
     </section>
   );

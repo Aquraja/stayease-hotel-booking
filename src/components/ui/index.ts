@@ -2,8 +2,15 @@
 export { Button } from "./Button";
 export { Card, CardHeader, CardContent, CardFooter, CardTitle, CardDescription } from "./Card";
 export { Input } from "./Input";
+export { Select } from "./Select";
+export { Textarea } from "./Textarea";
 export { Modal } from "./Modal";
 export { LoadingSpinner, Alert } from "./Feedback";
+export { ConfirmDialog } from "./ConfirmDialog";
+export { Dropdown, DropdownItem, DropdownLabel, DropdownSeparator } from "./Dropdown";
+export { Table, TableHead, TableBody, TableRow, TableHeader, TableCell } from "./Table";
+export { Pagination } from "./Pagination";
+export { Breadcrumbs } from "./Breadcrumbs";
 
 // StayEase Brand Components
 export {
@@ -15,6 +22,7 @@ export {
   PriceDisplay,
   StatusBadge,
   EmptyState,
+  ErrorState,
 } from "./StayEaseComponents";
 
 // Theme & Constants

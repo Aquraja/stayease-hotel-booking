@@ -7,7 +7,7 @@ import { RegisterSchema } from "@/lib/schemas";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Card } from "@/components/ui/Card";
-import { SiteLayout } from "@/components/common/SiteLayout";
+import { AuthLayout } from "@/components/layout/AuthLayout";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -46,10 +46,10 @@ export default function RegisterPage() {
   }
 
   return (
-    <SiteLayout>
+    <AuthLayout>
       <main className="mx-auto flex max-w-2xl justify-center px-4 py-12 sm:px-6">
         <Card className="w-full p-6 sm:p-8">
-          <p className="text-sm font-semibold uppercase tracking-widest text-teal-700">Mulai perjalanan Anda</p>
+          <p className="text-sm font-semibold uppercase tracking-widest text-stayease-primary">Mulai perjalanan Anda</p>
           <h1 className="mt-2 text-3xl font-bold">Buat akun</h1>
           <p className="mt-2 text-sm text-slate-600">Daftar untuk menyimpan informasi dan mengelola reservasi.</p>
           {message && <p role="alert" className="mt-5 rounded-lg bg-rose-50 px-4 py-3 text-sm text-rose-700">{message}</p>}
@@ -63,10 +63,10 @@ export default function RegisterPage() {
             <Button className="sm:col-span-2" disabled={loading}>{loading ? "Mendaftarkan..." : "Daftar"}</Button>
           </form>
           <p className="mt-6 text-center text-sm text-slate-600">
-            Sudah punya akun? <Link href="/login" className="font-semibold text-teal-800 hover:underline">Masuk</Link>
+            Sudah punya akun? <Link href="/login" className="font-semibold text-stayease-primary hover:underline">Masuk</Link>
           </p>
         </Card>
       </main>
-    </SiteLayout>
+    </AuthLayout>
   );
 }

@@ -10,34 +10,36 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        // StayEase Brand Colors dari Design System
         stayease: {
-          primary: "#2563EB",      // Brand Blue - Interactive, Links, Buttons
-          ink: "#0F172A",          // Dark Text
-          canvas: "#F8FAFC",       // Light Background
-          border: "#E2E8F0",       // Borders & Dividers
-          success: "#16A34A",      // Green - Success/Confirmation
-          warning: "#D97706",      // Orange - Alerts/Warnings
-          danger: "#DC2626",       // Red - Errors
+          primary: "#A6833D",
+          gold: "#A6833D",
+          cream: "#FBF7F0",
+          ink: "#201C16",
+          canvas: "#FBF7F0",
+          dark: "#201C16",
+          border: "#E7DFD0",
+          success: "#4B5A45",
+          warning: "#A6833D",
+          danger: "#A3433A",
         },
       },
       fontSize: {
-        // StayEase Typography System
-        display: ["32px", { lineHeight: "40px", fontWeight: "700" }],
-        heading: ["24px", { lineHeight: "32px", fontWeight: "600" }],
-        body: ["14px", { lineHeight: "20px", fontWeight: "400" }],
-        caption: ["12px", { lineHeight: "16px", fontWeight: "500" }],
+        display: ["32px", { lineHeight: "1.1", fontWeight: "700" }],
+        heading: ["24px", { lineHeight: "1.2", fontWeight: "600" }],
+        body: ["14px", { lineHeight: "1.5", fontWeight: "400" }],
+        caption: ["12px", { lineHeight: "1.4", fontWeight: "500" }],
       },
       fontFamily: {
-        sans: ["Inter", "system-ui", "-apple-system", "sans-serif"],
+        sans: ["Segoe UI", "Roboto", "system-ui", "sans-serif"],
+        serif: ["Georgia", "Cambria", "serif"],
       },
       spacing: {
         gutter: "1rem",
         section: "2rem",
       },
       borderRadius: {
-        card: "0.5rem",
-        button: "0.375rem",
+        card: "0.75rem",
+        button: "0.5rem",
       },
     },
   },

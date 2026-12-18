@@ -1,11 +1,14 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
 import { LoadingSpinner } from "@/components/ui/Feedback";
 import { formatPrice } from "@/lib/utils";
+import { formatDateInput } from "@/lib/utils";
+import { Pagination } from "@/components/ui/Pagination";
 
 type Room = {
   id: string;
@@ -16,6 +19,7 @@ type Room = {
   images: string[];
   roomType: { id: string; name: string };
   reviews: { rating: number }[];
+  amenities: { amenity: { name: string } }[];
 };
 
 type RoomType = { id: string; name: string };
@@ -30,9 +34,10 @@ export function BrowseRooms({ initialSearch }: { initialSearch: InitialSearch })
   const [minPrice, setMinPrice] = useState("");
   const [maxPrice, setMaxPrice] = useState("");
   const [roomTypeId, setRoomTypeId] = useState("");
+  const [sort, setSort] = useState("price_asc");
   const [checkInDate, setCheckInDate] = useState(initialSearch.checkInDate);
   const [checkOutDate, setCheckOutDate] = useState(initialSearch.checkOutDate);
-  const [guests, setGuests] = useState(initialSearch.guests);
+  const [guests, setGuests] = useState(initialSearch.guests || "2");
   const [page, setPage] = useState(1);
   const [pages, setPages] = useState(1);
 
@@ -42,6 +47,7 @@ export function BrowseRooms({ initialSearch }: { initialSearch: InitialSearch })
     if (minPrice) params.set("minPrice", minPrice);
     if (maxPrice) params.set("maxPrice", maxPrice);
     if (roomTypeId) params.set("roomTypeId", roomTypeId);
+    params.set("sort", sort);
     if (checkInDate && checkOutDate) {
       params.set("checkInDate", new Date(`${checkInDate}T00:00:00.000Z`).toISOString());
       params.set("checkOutDate", new Date(`${checkOutDate}T00:00:00.000Z`).toISOString());
@@ -65,38 +71,45 @@ export function BrowseRooms({ initialSearch }: { initialSearch: InitialSearch })
       .finally(() => setLoading(false));
 
     return () => controller.abort();
-  }, [page, minPrice, maxPrice, roomTypeId, checkInDate, checkOutDate, guests]);
+  }, [page, minPrice, maxPrice, roomTypeId, sort, checkInDate, checkOutDate, guests]);
 
-  const today = useMemo(() => new Date().toISOString().slice(0, 10), []);
+  const today = useMemo(() => formatDateInput(new Date()), []);
+
+  function getRoomDetailHref(roomId: string) {
+    const params = new URLSearchParams();
+    if (checkInDate) params.set("checkInDate", checkInDate);
+    if (checkOutDate) params.set("checkOutDate", checkOutDate);
+    if (guests) params.set("guests", guests);
+    const query = params.toString();
+    return `/rooms/${encodeURIComponent(roomId)}${query ? `?${query}` : ""}`;
+  }
 
   return (
     <main>
-      <section className="bg-slate-950 text-white">
-        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20">
-          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-teal-300">StayEase · Your Perfect Stay Awaits</p>
-          <h1 className="mt-4 max-w-3xl text-4xl font-bold leading-tight sm:text-6xl">Temukan ruang untuk beristirahat dengan tenang.</h1>
-          <p className="mt-5 max-w-2xl text-lg text-slate-300">Pilih kamar yang tepat untuk perjalanan Anda, dengan informasi harga yang jelas dan reservasi mudah.</p>
-        </div>
-      </section>
+      <section className="mx-auto max-w-[1200px] px-6 py-12 sm:py-16">
+        <h1 className="font-serif text-[42px] font-bold leading-[1.05] text-stayease-ink sm:text-[56px]">Choose your room</h1>
+        <p className="mt-2 text-[18px] text-[#666666]">Select a room that fits your stay.</p>
 
-      <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
-        <div className="mb-7">
-          <h2 className="text-2xl font-bold">Jelajahi kamar</h2>
-          <p className="mt-1 text-slate-600">Sesuaikan pencarian untuk menemukan kamar terbaik.</p>
-        </div>
-        <div className="grid gap-4 rounded-2xl border border-slate-200 bg-white p-4 sm:grid-cols-2 lg:grid-cols-5">
-          <Input label="Check-in" name="checkIn" type="date" min={today} value={checkInDate} onChange={(event) => { setCheckInDate(event.target.value); setPage(1); }} />
-          <Input label="Check-out" name="checkOut" type="date" min={checkInDate || today} value={checkOutDate} onChange={(event) => { setCheckOutDate(event.target.value); setPage(1); }} />
-          <Input label="Jumlah tamu" name="guests" type="number" min="1" value={guests} onChange={(event) => { setGuests(event.target.value); setPage(1); }} />
-          <Input label="Harga minimum" name="minPrice" type="number" min="0" placeholder="Rp 0" value={minPrice} onChange={(event) => { setMinPrice(event.target.value); setPage(1); }} />
-          <Input label="Harga maksimum" name="maxPrice" type="number" min="0" placeholder="Tanpa batas" value={maxPrice} onChange={(event) => { setMaxPrice(event.target.value); setPage(1); }} />
-          <div className="space-y-1.5">
-            <label htmlFor="roomType" className="block text-sm font-medium text-slate-700">Tipe kamar</label>
-            <select id="roomType" value={roomTypeId} onChange={(event) => { setRoomTypeId(event.target.value); setPage(1); }} className="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2">
-              <option value="">Semua tipe</option>
-              {roomTypes.map((type) => <option key={type.id} value={type.id}>{type.name}</option>)}
+        <div className="mt-8 grid grid-cols-1 items-end gap-3 rounded-xl border border-stayease-border bg-white p-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="min-w-[150px] flex-1">
+            <label htmlFor="checkIn" className="mb-1 block text-[12px] font-semibold uppercase text-[#666666]">Check-in</label>
+            <input id="checkIn" type="date" min={today} value={checkInDate} onChange={(event) => { setCheckInDate(event.target.value); setPage(1); }} className="h-11 w-full rounded-lg border border-stayease-border bg-[#FBFBFA] px-3 text-sm text-stayease-ink" />
+          </div>
+          <div className="min-w-[150px] flex-1">
+            <label htmlFor="checkOut" className="mb-1 block text-[12px] font-semibold uppercase text-[#666666]">Check-out</label>
+            <input id="checkOut" type="date" min={checkInDate || today} value={checkOutDate} onChange={(event) => { setCheckOutDate(event.target.value); setPage(1); }} className="h-11 w-full rounded-lg border border-stayease-border bg-[#FBFBFA] px-3 text-sm text-stayease-ink" />
+          </div>
+          <div className="w-full sm:w-[150px]">
+            <label htmlFor="guests" className="mb-1 block text-[12px] font-semibold uppercase text-[#666666]">Guests</label>
+            <select id="guests" value={guests} onChange={(event) => { setGuests(event.target.value); setPage(1); }} className="h-11 w-full rounded-lg border border-stayease-border bg-[#FBFBFA] px-3 text-sm text-stayease-ink">
+              {[1, 2, 3, 4, 5, 6].map((count) => <option key={count} value={count}>{count} {count === 1 ? "Guest" : "Guests"}</option>)}
             </select>
           </div>
+          <label htmlFor="room-type" className="text-xs font-semibold text-stayease-ink">Room type<select id="room-type" value={roomTypeId} onChange={(event) => { setRoomTypeId(event.target.value); setPage(1); }} className="mt-1 h-11 w-full rounded-lg border border-stayease-border bg-white px-3 text-sm"><option value="">All room types</option>{roomTypes.map((type) => <option key={type.id} value={type.id}>{type.name}</option>)}</select></label>
+          <label htmlFor="min-price" className="text-xs font-semibold text-stayease-ink">Min price<input id="min-price" type="number" min="0" value={minPrice} onChange={(event) => { setMinPrice(event.target.value); setPage(1); }} className="mt-1 h-11 w-full rounded-lg border border-stayease-border px-3 text-sm" placeholder="Any" /></label>
+          <label htmlFor="max-price" className="text-xs font-semibold text-stayease-ink">Max price<input id="max-price" type="number" min="0" value={maxPrice} onChange={(event) => { setMaxPrice(event.target.value); setPage(1); }} className="mt-1 h-11 w-full rounded-lg border border-stayease-border px-3 text-sm" placeholder="Any" /></label>
+          <label htmlFor="sort-price" className="text-xs font-semibold text-stayease-ink">Sort by price<select id="sort-price" value={sort} onChange={(event) => { setSort(event.target.value); setPage(1); }} className="mt-1 h-11 w-full rounded-lg border border-stayease-border bg-white px-3 text-sm"><option value="price_asc">Lowest first</option><option value="price_desc">Highest first</option></select></label>
+          <button type="button" onClick={() => { setCheckInDate(""); setCheckOutDate(""); setGuests("2"); setRoomTypeId(""); setMinPrice(""); setMaxPrice(""); setSort("price_asc"); setPage(1); }} className="h-11 rounded-lg border border-stayease-border bg-white px-5 text-sm font-semibold text-stayease-ink hover:bg-stayease-canvas">Reset filters</button>
         </div>
 
         {error ? <p role="alert" className="mt-6 rounded-lg bg-rose-50 p-4 text-rose-700">{error}</p> : loading ? <LoadingSpinner label="Mencari kamar..." /> : rooms.length === 0 ? (
@@ -112,33 +125,29 @@ export function BrowseRooms({ initialSearch }: { initialSearch: InitialSearch })
                   ? room.reviews.reduce((sum, review) => sum + review.rating, 0) / room.reviews.length
                   : null;
                 return (
-                  <Link key={room.id} href={`/rooms/${room.id}`} className="group">
-                    <Card className="h-full overflow-hidden transition group-hover:-translate-y-0.5 group-hover:shadow-md">
-                      <div className="h-52 bg-gradient-to-br from-teal-100 via-slate-100 to-amber-100" style={room.images[0] ? { backgroundImage: `linear-gradient(0deg, #0f172a22, transparent), url("${room.images[0]}")`, backgroundPosition: "center", backgroundSize: "cover" } : undefined} />
-                      <div className="p-5">
-                        <div className="flex items-start justify-between gap-3">
-                          <div>
-                            <p className="text-sm font-medium text-teal-800">{room.roomType.name}</p>
-                            <h3 className="mt-1 text-xl font-bold">Kamar {room.roomNumber}</h3>
-                          </div>
-                          <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700">{room.maxGuests} tamu</span>
-                        </div>
-                        <p className="mt-3 line-clamp-2 min-h-10 text-sm text-slate-600">{room.description || "Kamar nyaman dengan fasilitas untuk menunjang waktu istirahat Anda."}</p>
-                        <div className="mt-5 flex items-end justify-between">
-                          <p className="text-sm text-slate-500">{average === null ? "Belum ada ulasan" : `★ ${average.toFixed(1)} · ${room.reviews.length} ulasan`}</p>
-                          <p className="text-right font-bold">{formatPrice(room.price)}<span className="block text-xs font-normal text-slate-500">per malam</span></p>
+                  <article key={room.id} className="group h-full overflow-hidden rounded-card border border-stayease-border bg-white transition duration-300 hover:-translate-y-1 hover:shadow-lg">
+                      <Link href={getRoomDetailHref(room.id)} className="block">
+                      <div className="relative h-[220px] overflow-hidden bg-stayease-canvas">
+                        {room.images[0] ? <Image src={room.images[0]} alt={room.roomType.name} fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" className="object-cover transition duration-300 group-hover:scale-105" /> : <div className="grid h-full place-items-center text-sm text-stayease-ink/50">Photo not available</div>}
+                      </div>
+                      <div className="p-6">
+                        <h2 className="font-serif text-[24px] font-bold text-stayease-ink">{room.roomType.name} · Room {room.roomNumber}</h2>
+                        <p className="mt-2 text-sm text-stayease-ink/65">Up to {room.maxGuests} guests</p>
+                        {room.amenities.length > 0 && <p className="mt-2 text-xs text-stayease-ink/60">{room.amenities.slice(0, 3).map(({ amenity }) => amenity.name).join(" · ")}</p>}
+                        {room.description && <p className="mt-2 line-clamp-2 text-sm text-stayease-ink/65">{room.description}</p>}
+                        {average !== null && <p className="mt-2 text-[13px] text-[#666666]">★ {average.toFixed(1)} · {room.reviews.length} reviews</p>}
+                        <div className="mt-5 flex items-end justify-between gap-3">
+                          <p className="text-[28px] font-bold text-stayease-primary">{formatPrice(room.price)}<span className="ml-1 text-[12px] font-normal text-[#666666]">/ night</span></p>
+                          <span className="inline-flex min-h-10 items-center rounded-lg border border-stayease-border px-4 text-sm font-semibold text-stayease-ink">View details</span>
                         </div>
                       </div>
-                    </Card>
-                  </Link>
+                      </Link>
+                      <div className="px-6 pb-5"><Link href={`/booking?roomId=${encodeURIComponent(room.id)}${checkInDate ? `&checkInDate=${encodeURIComponent(checkInDate)}` : ""}${checkOutDate ? `&checkOutDate=${encodeURIComponent(checkOutDate)}` : ""}&guests=${encodeURIComponent(guests)}`} className="inline-flex min-h-10 items-center rounded-lg bg-stayease-primary px-4 text-sm font-semibold text-white hover:brightness-95">Book now</Link></div>
+                    </article>
                 );
               })}
             </div>
-            <div className="mt-8 flex items-center justify-center gap-4">
-              <button type="button" className="rounded-lg border border-slate-300 px-4 py-2 disabled:opacity-40" disabled={page <= 1} onClick={() => setPage((current) => current - 1)}>Sebelumnya</button>
-              <span className="text-sm text-slate-600">Halaman {page} dari {pages}</span>
-              <button type="button" className="rounded-lg border border-slate-300 px-4 py-2 disabled:opacity-40" disabled={page >= pages} onClick={() => setPage((current) => current + 1)}>Berikutnya</button>
-            </div>
+            <Pagination className="mt-8" currentPage={page} totalPages={pages} onPageChange={setPage} />
           </>
         )}
       </section>

@@ -6,6 +6,7 @@ export interface BookingConfirmationProps {
   bookingId: string;
   roomName: string;
   guestName: string;
+  guests?: number;
   checkInDate: Date;
   checkOutDate: Date;
   nights: number;
@@ -17,6 +18,7 @@ export function BookingConfirmation({
   bookingId,
   roomName,
   guestName,
+  guests,
   checkInDate,
   checkOutDate,
   nights,
@@ -40,7 +42,10 @@ export function BookingConfirmation({
         <p>
           <span className="font-semibold">Booking ID:</span> {bookingId}
         </p>
-        <p>{roomName} &bull; StayEase Hotel</p>
+        <p>
+          {roomName} &bull; StayEase Hotel
+          {guests ? ` · ${guests} ${guests === 1 ? "guest" : "guests"}` : ""}
+        </p>
         <p>
           {format(checkInDate, "dd MMM yyyy")} &ndash; {format(checkOutDate, "dd MMM yyyy")}{" "}
           &bull; {nights} {nights === 1 ? "night" : "nights"}
@@ -58,7 +63,7 @@ export function BookingConfirmation({
       <div className="flex flex-col gap-3 sm:flex-row">
         <Link
           href="/dashboard"
-          className="inline-flex min-h-11 flex-1 items-center justify-center rounded-lg bg-stayease-primary px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stayease-primary focus-visible:ring-offset-2"
+          className="inline-flex min-h-11 flex-1 items-center justify-center rounded-lg bg-stayease-primary px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:brightness-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stayease-primary focus-visible:ring-offset-2"
         >
           View My Booking
         </Link>

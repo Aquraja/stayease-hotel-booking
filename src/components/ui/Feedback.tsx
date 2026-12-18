@@ -3,17 +3,18 @@ import type { ReactNode } from "react";
 export function LoadingSpinner({ label = "Memuat..." }: { label?: string }) {
   return (
     <div role="status" className="flex items-center justify-center gap-3 py-12 text-sm text-slate-600">
-      <span className="h-5 w-5 animate-spin rounded-full border-2 border-slate-300 border-t-slate-900" />
+      <span aria-hidden="true" className="h-5 w-5 animate-spin rounded-full border-2 border-stayease-border border-t-stayease-primary" />
       {label}
     </div>
   );
 }
 
-export function Alert({ children, kind = "error" }: { children: ReactNode; kind?: "error" | "success" | "info" }) {
+export function Alert({ children, kind = "error" }: { children: ReactNode; kind?: "error" | "success" | "info" | "warning" }) {
   const colors = {
-    error: "border-rose-200 bg-rose-50 text-rose-800",
-    success: "border-emerald-200 bg-emerald-50 text-emerald-800",
-    info: "border-sky-200 bg-sky-50 text-sky-800"
+    error: "border-stayease-danger/30 bg-stayease-danger/5 text-stayease-danger",
+    success: "border-stayease-success/30 bg-stayease-success/5 text-stayease-success",
+    info: "border-stayease-border bg-stayease-canvas text-stayease-ink",
+    warning: "border-stayease-warning/30 bg-stayease-warning/5 text-stayease-ink"
   };
   return <div role="alert" className={`rounded-lg border px-4 py-3 text-sm ${colors[kind]}`}>{children}</div>;
 }

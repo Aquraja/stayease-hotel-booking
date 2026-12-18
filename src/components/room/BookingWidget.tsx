@@ -3,11 +3,13 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button, Card, PriceDisplay } from '@/components/ui';
+import { formatDateInput } from '@/lib/utils';
 
 interface BookingWidgetProps {
   roomId: string;
   roomName: string;
   price: number;
+  initialSearch?: { checkInDate: string; checkOutDate: string; guests: string };
 }
 
 const TAX_PERCENTAGE = 0.1; // 10% tax
@@ -16,11 +18,12 @@ export default function BookingWidget({
   roomId,
   roomName,
   price,
+  initialSearch,
 }: BookingWidgetProps) {
   const router = useRouter();
-  const [checkInDate, setCheckInDate] = useState('');
-  const [checkOutDate, setCheckOutDate] = useState('');
-  const [guests, setGuests] = useState(1);
+  const [checkInDate, setCheckInDate] = useState(initialSearch?.checkInDate ?? '');
+  const [checkOutDate, setCheckOutDate] = useState(initialSearch?.checkOutDate ?? '');
+  const [guests, setGuests] = useState(Math.max(1, Number(initialSearch?.guests) || 1));
 
   const calculateNights = () => {
     if (!checkInDate || !checkOutDate) return 0;
@@ -62,7 +65,7 @@ export default function BookingWidget({
         <input
           id="check-in-date"
           type="date"
-          min={new Date().toISOString().slice(0, 10)}
+          min={formatDateInput(new Date())}
           value={checkInDate}
           onChange={(e) => setCheckInDate(e.target.value)}
           className="w-full rounded-md border border-stayease-border bg-white px-4 py-2 text-slate-900 focus:outline-none focus:ring-2 focus:ring-stayease-primary"
@@ -77,7 +80,7 @@ export default function BookingWidget({
         <input
           id="check-out-date"
           type="date"
-          min={checkInDate || new Date().toISOString().slice(0, 10)}
+          min={checkInDate || formatDateInput(new Date())}
           value={checkOutDate}
           onChange={(e) => setCheckOutDate(e.target.value)}
           className="w-full rounded-md border border-stayease-border bg-white px-4 py-2 text-slate-900 focus:outline-none focus:ring-2 focus:ring-stayease-primary"

@@ -2,8 +2,8 @@ import snap from "midtrans-client";
 
 export const snapClient = new snap.Snap({
   isProduction: process.env.MIDTRANS_ENVIRONMENT === "production",
-  serverKey: process.env.MIDTRANS_SERVER_KEY,
-  clientKey: process.env.NEXT_PUBLIC_MIDTRANS_CLIENT_KEY
+  serverKey: process.env.MIDTRANS_SERVER_KEY || "",
+  clientKey: process.env.NEXT_PUBLIC_MIDTRANS_CLIENT_KEY || ""
 });
 
 export interface MidtransPaymentRequest {
@@ -17,9 +17,11 @@ export interface MidtransPaymentRequest {
   item_details?: Array<{ id: string; price: number; quantity: number; name: string }>;
 }
 
-export async function createMidtransTransaction(paymentData: MidtransPaymentRequest): Promise<string> {
-  const transaction = await snapClient.createTransaction(paymentData);
-  return transaction.token;
+export async function createMidtransTransaction(paymentData: MidtransPaymentRequest): Promise<{
+  token: string;
+  redirect_url: string;
+}> {
+  return snapClient.createTransaction(paymentData);
 }
 
 export async function getMidtransTransactionStatus(orderId: string): Promise<unknown> {

@@ -8,7 +8,7 @@ export default function ErrorRoutePage() {
         <p className="text-sm font-semibold uppercase tracking-widest text-rose-700">Terjadi kesalahan</p>
         <h1 className="mt-3 text-2xl font-bold">Layanan sementara tidak tersedia</h1>
         <p className="mt-2 text-slate-600">Silakan coba kembali atau buka daftar kamar.</p>
-        <Link href="/browse" className="mt-6 inline-flex rounded-lg bg-slate-900 px-5 py-3 font-semibold text-white hover:bg-slate-700">Kembali ke kamar</Link>
+        <Link href="/rooms" className="mt-6 inline-flex rounded-lg bg-slate-900 px-5 py-3 font-semibold text-white hover:bg-slate-700">Kembali ke kamar</Link>
       </section>
     </main>
   );

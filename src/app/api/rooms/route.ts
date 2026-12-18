@@ -28,6 +28,7 @@ export async function GET(req: NextRequest) {
       if (minPrice) where.price.gte = Number(minPrice);
       if (maxPrice) where.price.lte = Number(maxPrice);
     }
+    const sort = params.get("sort") === "price_desc" ? "desc" : "asc";
     const checkInDate = params.get("checkInDate");
     const checkOutDate = params.get("checkOutDate");
     if (checkInDate || checkOutDate) {
@@ -53,7 +54,7 @@ export async function GET(req: NextRequest) {
       db.room.findMany({
       where,
         include: { roomType: true, amenities: { include: { amenity: true } }, reviews: { select: { rating: true } } },
-        orderBy: { price: "asc" },
+        orderBy: { price: sort },
         skip: (page - 1) * pageSize,
         take: pageSize
       }),

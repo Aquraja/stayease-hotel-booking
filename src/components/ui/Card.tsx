@@ -1,9 +1,10 @@
 import type { HTMLAttributes } from "react";
+import { BORDER_RADIUS, SHADOW } from "@/lib/theme";
 
 export function Card({ className = "", ...props }: HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={`rounded-lg border border-stayease-border bg-white shadow-sm transition-shadow hover:shadow-md ${className}`}
+      className={`rounded-lg border border-stayease-border bg-white ${SHADOW.sm} transition-shadow hover:shadow-md ${className}`}
       {...props}
     />
   );
@@ -22,9 +23,9 @@ export function CardFooter({ className = "", ...props }: HTMLAttributes<HTMLDivE
 }
 
 export function CardTitle({ className = "", ...props }: HTMLAttributes<HTMLHeadingElement>) {
-  return <h2 className={`text-heading font-semibold text-stayease-ink ${className}`} {...props} />;
+  return <h2 className={`text-heading font-serif font-semibold text-stayease-ink ${className}`} {...props} />;
 }
 
 export function CardDescription({ className = "", ...props }: HTMLAttributes<HTMLParagraphElement>) {
-  return <p className={`text-body text-gray-600 ${className}`} {...props} />;
+  return <p className={`text-body text-stayease-ink ${className}`} {...props} />;
 }

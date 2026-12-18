@@ -3,61 +3,75 @@
 import Link from "next/link";
 import { signOut, useSession } from "next-auth/react";
 import type { ReactNode } from "react";
+import { Menu, X } from "lucide-react";
+import { useState } from "react";
+import { Footer } from "@/components/layout/Footer";
 
 export function SiteHeader() {
   const { data: session, status } = useSession();
+  const [isOpen, setIsOpen] = useState(false);
   return (
-    <header className="border-b border-slate-200 bg-white">
-      <nav className="mx-auto flex min-h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
-        <Link href="/" aria-label="StayEase - beranda" className="flex items-center gap-2 text-lg font-bold tracking-tight text-slate-900">
-          <span className="grid h-9 w-9 place-items-center rounded-xl bg-teal-800 text-sm text-white">SE</span>
-          <span>Stay<span className="text-teal-700">Ease</span></span>
+    <header className="sticky top-0 z-50 border-b border-[#E7E3DA] bg-white/95 backdrop-blur">
+      <nav aria-label="Main navigation" className="mx-auto flex min-h-[72px] max-w-[1200px] items-center justify-between gap-4 px-4 sm:px-6">
+        <Link href="/" aria-label="StayEase - home" className="text-xl font-bold tracking-tight text-stayease-gold">
+          StayEase
         </Link>
-        <div className="flex items-center gap-3 text-sm">
-          <Link href="/browse" className="font-medium text-slate-600 hover:text-slate-950">Cari kamar</Link>
-          <Link href="/hotel" className="hidden font-medium text-slate-600 hover:text-slate-950 sm:block">Tentang hotel</Link>
+        <div className="hidden items-center gap-6 text-sm md:flex">
+          <Link href="/" className="font-medium text-stayease-ink hover:text-stayease-primary">Home</Link>
+          <Link href="/rooms" className="font-medium text-stayease-ink hover:text-stayease-primary">Rooms</Link>
+          <Link href="/hotel" className="font-medium text-stayease-ink hover:text-stayease-primary">Facilities</Link>
+          <Link href="/hotel" className="font-medium text-stayease-ink hover:text-stayease-primary">About</Link>
+          <Link href="/my-bookings" className="font-medium text-stayease-ink hover:text-stayease-primary">My Booking</Link>
           {status === "loading" ? <span className="text-slate-400">...</span> : session?.user ? (
             <>
-              <Link href="/dashboard" className="hidden font-medium text-slate-600 hover:text-slate-950 sm:block">Dashboard</Link>
               <button
                 type="button"
                 onClick={() => signOut({ callbackUrl: "/login" })}
-                className="rounded-lg border border-slate-300 px-3 py-2 font-semibold text-slate-700 hover:bg-slate-50"
+                className="rounded-lg border border-stayease-border px-3 py-2 font-semibold text-stayease-ink hover:bg-stayease-canvas"
               >
                 Keluar
               </button>
             </>
           ) : (
             <>
-              <Link href="/login" className="font-semibold text-slate-700 hover:text-slate-950">Masuk</Link>
-              <Link href="/register" className="rounded-lg bg-slate-900 px-3 py-2 font-semibold text-white hover:bg-slate-700">Daftar</Link>
+              <Link href="/login" className="rounded-lg bg-stayease-primary px-5 py-2.5 font-semibold text-white hover:brightness-90">Sign in</Link>
             </>
           )}
         </div>
+        <button type="button" className="rounded-md p-2 text-stayease-ink hover:bg-stayease-canvas md:hidden" aria-label={isOpen ? "Close menu" : "Open menu"} aria-expanded={isOpen} onClick={() => setIsOpen((open) => !open)}>
+          {isOpen ? <X size={22} /> : <Menu size={22} />}
+        </button>
       </nav>
+      {isOpen && (
+        <div className="flex flex-col gap-1 border-t border-stayease-border bg-white px-4 py-3 md:hidden">
+          {[
+            ["Home", "/"],
+            ["Rooms", "/rooms"],
+            ["Facilities", "/hotel"],
+            ["About", "/hotel"],
+            ["My Booking", "/my-bookings"],
+          ].map(([label, href]) => <Link key={label} href={href} onClick={() => setIsOpen(false)} className="rounded-lg px-3 py-2 text-sm font-medium hover:bg-stayease-canvas">{label}</Link>)}
+          {session?.user ? (
+            <Link href="/profile" onClick={() => setIsOpen(false)} className="rounded-lg px-3 py-2 text-sm font-medium hover:bg-stayease-canvas">Profile</Link>
+          ) : (
+            <Link href="/login" onClick={() => setIsOpen(false)} className="mt-1 rounded-lg bg-stayease-primary px-4 py-2.5 text-center text-sm font-semibold text-white">Sign in</Link>
+          )}
+        </div>
+      )}
     </header>
   );
 }
 
-export function SiteFooter() {
-  return (
-    <footer className="mt-16 border-t border-slate-200 bg-white">
-      <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-7 text-sm text-slate-500 sm:px-6">
-        <Link href="/" className="font-semibold text-slate-800">StayEase</Link>
-        <p>Your Perfect Stay Awaits</p>
-        <Link href="/hotel" className="w-fit hover:text-slate-800">Informasi & kontak hotel</Link>
-        <p>© {new Date().getFullYear()} StayEase. Pesan dengan nyaman.</p>
-      </div>
-    </footer>
-  );
-}
+export { Footer as SiteFooter };
 
 export function SiteLayout({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-screen flex-col">
       <SiteHeader />
       <div className="flex-1">{children}</div>
-      <SiteFooter />
+      <Footer />
     </div>
   );
 }
+
+export const PublicLayout = SiteLayout;

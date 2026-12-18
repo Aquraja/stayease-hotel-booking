@@ -9,3 +9,12 @@ coverage/
 *.log
 .DS_Store
 prisma/.env
+.neon
+
+# TypeScript build cache
+*.tsbuildinfo
+
+*.tsbuildinfo
+
+# Large design reference PDF
+references/StayEase-Design-Reference.pdf

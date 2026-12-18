@@ -2,6 +2,7 @@
 
 import { FormEvent, useMemo, useState } from "react";
 import { Button } from "@/components/ui/Button";
+import { formatDateInput } from "@/lib/utils";
 
 export interface SearchValues {
   checkIn: string;
@@ -16,7 +17,7 @@ export interface SearchBoxProps {
 }
 
 export function SearchBox({ onSearch, className = "" }: SearchBoxProps) {
-  const today = useMemo(() => new Date().toISOString().slice(0, 10), []);
+  const today = useMemo(() => formatDateInput(new Date()), []);
   const [checkIn, setCheckIn] = useState("");
   const [checkOut, setCheckOut] = useState("");
   const [guests, setGuests] = useState(2);
@@ -38,14 +39,14 @@ export function SearchBox({ onSearch, className = "" }: SearchBoxProps) {
   }
 
   const inputClass =
-    "min-h-11 w-full rounded-lg border border-stayease-border bg-white px-3 py-2 text-stayease-ink outline-none placeholder:text-gray-400 focus:border-stayease-primary focus:ring-2 focus:ring-stayease-primary";
+    "min-h-12 w-full rounded-lg border border-[#E7E3DA] bg-[#FCFCFB] px-3 py-2 text-stayease-ink outline-none placeholder:text-gray-400 focus:border-stayease-primary focus:ring-2 focus:ring-stayease-primary";
 
   return (
     <form
       onSubmit={handleSubmit}
-      className={`rounded-lg border border-stayease-border bg-white p-6 shadow-md ${className}`}
+      className={`rounded-xl border border-white/70 bg-white p-4 shadow-[0_18px_44px_rgba(30,24,18,0.18)] sm:p-5 ${className}`}
     >
-      <div className="flex flex-col gap-4 md:flex-row md:items-end">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:flex lg:items-end">
         <label className="flex-1 text-caption text-stayease-ink">
           Check-In
           <input type="date" min={today} value={checkIn} onChange={(event) => setCheckIn(event.target.value)} className={`mt-2 ${inputClass}`} required />
@@ -70,7 +71,7 @@ export function SearchBox({ onSearch, className = "" }: SearchBoxProps) {
             ))}
           </select>
         </label>
-        <Button type="submit" className="w-full md:w-auto md:min-w-44">Search Availability</Button>
+        <Button type="submit" className="w-full lg:w-auto lg:min-w-44">Check availability</Button>
       </div>
       {error && <p className="mt-3 text-sm text-stayease-danger" role="alert">{error}</p>}
     </form>

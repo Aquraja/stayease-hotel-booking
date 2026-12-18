@@ -50,9 +50,9 @@ interface AlertProps extends React.HTMLAttributes<HTMLDivElement> {
 
 const alertStyles: Record<AlertVariant, string> = {
   default: "bg-stayease-canvas border-stayease-border text-stayease-ink",
-  success: "bg-green-50 border-stayease-success text-stayease-success",
-  warning: "bg-orange-50 border-stayease-warning text-stayease-warning",
-  danger: "bg-red-50 border-stayease-danger text-stayease-danger",
+  success: "bg-stayease-success/5 border-stayease-success text-stayease-success",
+  warning: "bg-stayease-warning/10 border-stayease-warning text-stayease-ink",
+  danger: "bg-stayease-danger/5 border-stayease-danger text-stayease-danger",
 };
 
 export const Alert = React.forwardRef<HTMLDivElement, AlertProps>(
@@ -117,7 +117,8 @@ export const Skeleton = React.forwardRef<HTMLDivElement, SkeletonProps>(
     return (
       <div
         ref={ref}
-        className={`animate-pulse bg-gradient-to-r from-gray-200 to-gray-100 ${variantClass} ${className}`}
+        aria-hidden="true"
+        className={`animate-pulse bg-gradient-to-r from-stayease-canvas to-stayease-border/60 ${variantClass} ${className}`}
         style={{ height, width }}
         {...props}
       />
@@ -161,12 +162,15 @@ export const Rating = React.forwardRef<HTMLDivElement, RatingProps>(
       <div ref={ref} className={`flex gap-1 ${className}`} {...props}>
         {Array.from({ length: maxRating }).map((_, i) => (
           <button
+            type="button"
             key={i}
+            aria-label={`${i + 1} of ${maxRating} stars`}
+            aria-pressed={interactive ? i + 1 <= rating : undefined}
             onClick={() => interactive && onRatingChange?.(i + 1)}
             disabled={!interactive}
             className={`${sizeClass} transition-colors ${
-              i < rating ? "text-yellow-400" : "text-gray-300"
-            } ${interactive ? "cursor-pointer hover:text-yellow-300" : "cursor-default"}`}
+              i < rating ? "text-stayease-primary" : "text-stayease-border"
+            } ${interactive ? "cursor-pointer hover:text-stayease-warning" : "cursor-default"}`}
           >
             ★
           </button>
@@ -271,7 +275,22 @@ export const EmptyState = React.forwardRef<HTMLDivElement, EmptyStateProps>(
 );
 EmptyState.displayName = "EmptyState";
 
-export default {
+export const ErrorState = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement> & {
+  title?: string;
+  description: string;
+  action?: React.ReactNode;
+}>(
+  ({ title = "Something went wrong", description, action, className = "", ...props }, ref) => (
+    <div ref={ref} role="alert" className={`rounded-card border border-stayease-danger/25 bg-white p-6 text-center shadow-sm ${className}`} {...props}>
+      <h2 className="font-serif text-heading font-semibold text-stayease-ink">{title}</h2>
+      <p className="mt-2 text-sm text-stayease-ink/70">{description}</p>
+      {action && <div className="mt-5 flex justify-center">{action}</div>}
+    </div>
+  )
+);
+ErrorState.displayName = "ErrorState";
+
+const StayEaseComponents = {
   Badge,
   Alert,
   Divider,
@@ -280,4 +299,7 @@ export default {
   PriceDisplay,
   StatusBadge,
   EmptyState,
+  ErrorState,
 };
+
+export default StayEaseComponents;

@@ -1,5 +1,5 @@
-import { RoleDashboard } from "@/components/common/RoleDashboard";
+import { redirect } from "next/navigation";
 
 export default function AdminPage() {
-  return <RoleDashboard title="Dashboard Admin" description="Kelola konfigurasi hotel, pengguna, dan operasional sistem." />;
+  redirect("/dashboard");
 }

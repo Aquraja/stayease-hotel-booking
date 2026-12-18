@@ -1,36 +1,37 @@
 /**
  * StayEase Brand Styling Constants
- * Design System dari StayEase Hotel Booking UI/UX
+ * StayEase brand tokens used by shared UI components.
  */
 
 // Color Palette
 export const COLORS = {
-  primary: "#2563EB",      // Brand Blue - Interactive, Links, Buttons
-  ink: "#0F172A",          // Dark Text - Primary text color
-  canvas: "#F8FAFC",       // Light Background - Page background
-  border: "#E2E8F0",       // Borders & Dividers
-  success: "#16A34A",      // Green - Success/Confirmation
-  warning: "#D97706",      // Orange - Alerts/Warnings
-  danger: "#DC2626",       // Red - Errors
+  primary: "#A6833D",
+  ink: "#201C16",
+  canvas: "#FBF7F0",
+  surface: "#FFFFFF",
+  border: "#E7DFD0",
+  success: "#4B5A45",
+  warning: "#A6833D",
+  danger: "#A3433A",
   white: "#FFFFFF",
   gray: {
-    50: "#F9FAFB",
-    100: "#F3F4F6",
-    200: "#E5E7EB",
-    300: "#D1D5DB",
-    400: "#9CA3AF",
-    500: "#6B7280",
-    600: "#4B5563",
-    700: "#374151",
-    800: "#1F2937",
-    900: "#111827",
+    50: "#FBF7F0",
+    100: "#F4EFE4",
+    200: "#E7DFD0",
+    300: "#D9C8BB",
+    400: "#CAB5A0",
+    500: "#BDA288",
+    600: "#A5816B",
+    700: "#856155",
+    800: "#5E4642",
+    900: "#3A3030",
   },
 } as const;
 
 // Typography
 export const TYPOGRAPHY = {
   display: "text-display font-bold",
-  heading: "text-heading font-semibold",
+  heading: "text-heading font-serif font-semibold",
   body: "text-body font-normal",
   caption: "text-caption font-medium",
 } as const;
@@ -48,8 +49,8 @@ export const SPACING = {
 // Border Radius
 export const BORDER_RADIUS = {
   sm: "0.25rem",    // 4px
-  md: "0.375rem",   // 6px
-  lg: "0.5rem",     // 8px
+  md: "0.5rem",     // 8px
+  lg: "0.75rem",    // 12px
   xl: "0.75rem",    // 12px
   full: "9999px",
 } as const;
@@ -64,7 +65,7 @@ export const SHADOW = {
 
 // Button Variants
 export const BUTTON_VARIANTS = {
-  primary: "bg-stayease-primary text-white hover:bg-blue-600 active:bg-blue-700",
+  primary: "bg-stayease-primary text-white hover:brightness-90 active:brightness-75",
   secondary: "border border-stayease-border bg-white text-stayease-ink hover:bg-stayease-canvas",
   danger: "bg-stayease-danger text-white hover:bg-red-700 active:bg-red-800",
   success: "bg-stayease-success text-white hover:bg-green-700 active:bg-green-800",
@@ -89,10 +90,10 @@ export const CARD_CLASS =
 // Badge Styling
 export const BADGE_VARIANTS = {
   default: "bg-stayease-canvas text-stayease-ink",
-  primary: "bg-blue-100 text-stayease-primary",
-  success: "bg-green-100 text-stayease-success",
-  warning: "bg-orange-100 text-stayease-warning",
-  danger: "bg-red-100 text-stayease-danger",
+  primary: "bg-stayease-primary/10 text-stayease-primary",
+  success: "bg-stayease-success/10 text-stayease-success",
+  warning: "bg-stayease-warning/15 text-stayease-ink",
+  danger: "bg-stayease-danger/10 text-stayease-danger",
 } as const;
 
 // Transition
@@ -115,7 +116,7 @@ export const Z_INDEX = {
   notification: 100,
 } as const;
 
-export default {
+const theme = {
   COLORS,
   TYPOGRAPHY,
   SPACING,
@@ -128,4 +129,23 @@ export default {
   BADGE_VARIANTS,
   TRANSITION,
   Z_INDEX,
+  // New design system tokens based on StayEase brand specification
+  BRAND: {
+    primary: "#A6833D",
+    ink: "#201C16",
+    canvas: "#FBF7F0",
+    surface: "#FFFFFF",
+    border: "#E7DFD0",
+    success: "#4B5A45",
+    warning: "#A6833D",
+    danger: "#A3433A",
+  },
+  TYPOGRAPHY_UPDATED: {
+    display: "text-display font-bold",
+    heading: "text-heading font-serif font-semibold",
+    body: "text-body font-normal",
+    caption: "text-caption font-medium",
+  },
 };
+
+export default theme;

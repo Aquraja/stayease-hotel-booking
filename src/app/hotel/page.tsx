@@ -11,7 +11,7 @@ export default async function HotelPage() {
   return (
     <SiteLayout>
       <main className="mx-auto max-w-5xl px-4 py-12 sm:px-6">
-        <p className="text-sm font-semibold uppercase tracking-widest text-teal-800">StayEase</p>
+        <p className="text-sm font-semibold uppercase tracking-widest text-stayease-primary">StayEase</p>
         <h1 className="mt-2 text-4xl font-bold">{hotel?.name ?? "Tentang hotel kami"}</h1>
         <p className="mt-4 max-w-3xl leading-7 text-slate-600">{hotel?.description ?? "StayEase membantu Anda menemukan kamar yang nyaman dengan proses pemesanan yang mudah. Informasi hotel akan diperbarui setelah data hotel dikonfigurasi."}</p>
 
@@ -33,8 +33,8 @@ export default async function HotelPage() {
           </Card>
           <Card className="p-6">
             <h2 className="text-xl font-bold">Kontak & pertanyaan</h2>
-            {hotel?.phone && <p className="mt-4 text-slate-600">Telepon: <a className="font-medium text-teal-800 hover:underline" href={`tel:${hotel.phone}`}>{hotel.phone}</a></p>}
-            {hotel?.email ? <><p className="mt-2 text-slate-600">Email: <a className="font-medium text-teal-800 hover:underline" href={`mailto:${hotel.email}`}>{hotel.email}</a></p><ContactForm email={hotel.email} /></> : <p className="mt-4 text-slate-600">Kontak hotel belum dikonfigurasi.</p>}
+            {hotel?.phone && <p className="mt-4 text-slate-600">Telepon: <a className="font-medium text-stayease-primary hover:underline" href={`tel:${hotel.phone}`}>{hotel.phone}</a></p>}
+            {hotel?.email ? <><p className="mt-2 text-slate-600">Email: <a className="font-medium text-stayease-primary hover:underline" href={`mailto:${hotel.email}`}>{hotel.email}</a></p><ContactForm email={hotel.email} /></> : <p className="mt-4 text-slate-600">Kontak hotel belum dikonfigurasi.</p>}
           </Card>
         </section>
       </main>
