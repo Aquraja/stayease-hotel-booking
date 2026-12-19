@@ -132,6 +132,7 @@ export function BrowseRooms({ initialSearch }: { initialSearch: InitialSearch })
                       </div>
                       <div className="p-6">
                         <h2 className="font-serif text-[24px] font-bold text-stayease-ink">{room.roomType.name} · Room {room.roomNumber}</h2>
+                        {(room.roomType.name === "Studio Room" || room.roomType.name === "Honeymoon Suite") && <span className="mt-2 inline-flex rounded-full bg-stayease-goldSoft px-3 py-1 text-xs font-semibold text-stayease-goldDeep">{room.roomType.name === "Studio Room" ? "Budget Friendly" : "Romantic Pick"}</span>}
                         <p className="mt-2 text-sm text-stayease-ink/65">Up to {room.maxGuests} guests</p>
                         {room.amenities.length > 0 && <p className="mt-2 text-xs text-stayease-ink/60">{room.amenities.slice(0, 3).map(({ amenity }) => amenity.name).join(" · ")}</p>}
                         {room.description && <p className="mt-2 line-clamp-2 text-sm text-stayease-ink/65">{room.description}</p>}

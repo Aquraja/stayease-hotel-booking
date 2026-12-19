@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { formatDate } from "@/lib/utils";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
 import { BookingStatusActions } from "@/components/dashboard/BookingStatusActions";
+import { hasPermission, isAppRole } from "@/lib/roles";
 
 const BOOKING_STATUSES = ["PENDING", "CONFIRMED", "CHECKED_IN", "CHECKED_OUT", "COMPLETED", "CANCELLED"] as const;
 
@@ -14,7 +15,7 @@ export default async function DashboardBookingsPage({
 }) {
   const session = await auth();
   if (!session?.user?.id) redirect("/login");
-  if (session.user.role !== "ADMIN") redirect("/dashboard");
+  if (!isAppRole(session.user.role) || !hasPermission(session.user.role, "bookings")) redirect("/admin");
   const search = searchParams?.search?.trim();
   const status = BOOKING_STATUSES.find((candidate) => candidate === searchParams?.status);
   const date = searchParams?.date ? new Date(`${searchParams.date}T00:00:00.000Z`) : null;
@@ -34,7 +35,7 @@ export default async function DashboardBookingsPage({
   });
 
   return (
-    <DashboardShell activeMenu="Bookings" title="Booking management" description="Review, confirm, and manage guest reservations." userName={session.user.name ?? "Administrator"} userEmail={session.user.email ?? undefined}>
+    <DashboardShell activeMenu="Bookings" title="Booking management" description="Review, confirm, and manage guest reservations." userName={session.user.name ?? "Administrator"} userEmail={session.user.email ?? undefined} userRole={session.user.role as "ADMIN" | "MANAGER" | "PETUGAS" | "GUEST"}>
       <form className="grid gap-x-5 gap-y-4 sm:grid-cols-2 sm:items-end lg:max-w-[900px] lg:grid-cols-[1.4fr_1fr_1fr_auto]">
         <label className="flex min-w-0 flex-col gap-2 text-[11px] font-semibold uppercase tracking-wide text-[#514B42]">Search<input name="search" defaultValue={search} placeholder="Booking ID / guest" className="h-11 w-full rounded-lg border border-[#E5DED2] bg-white px-3 text-sm font-normal normal-case outline-none focus:border-[#9B792F] focus:ring-2 focus:ring-[#9B792F]/15" /></label>
         <label className="flex min-w-0 flex-col gap-2 text-[11px] font-semibold uppercase tracking-wide text-[#514B42]">Status<select name="status" defaultValue={status ?? ""} className="h-11 w-full rounded-lg border border-[#E5DED2] bg-white px-3 text-sm font-normal normal-case"><option value="">All statuses</option>{BOOKING_STATUSES.map((value) => <option key={value} value={value}>{value.replace(/_/g, " ")}</option>)}</select></label>

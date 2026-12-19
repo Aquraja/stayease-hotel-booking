@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
+import { randomUUID } from "node:crypto";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
 import { createMidtransTransaction } from "@/lib/midtrans";
+import { readBookingOrderSnapshot } from "@/lib/booking-addons";
 
 function isPlaceholder(value: string | undefined) {
   return !value || /your-|placeholder|change.?me|example/i.test(value);
@@ -24,10 +26,60 @@ export async function POST(_request: Request, { params }: { params: { id: string
       return NextResponse.json({ error: "Booking is not eligible for payment" }, { status: 409 });
     }
 
-    const roomSubtotal = booking.items.reduce((sum, item) => sum + item.price * item.nights, 0);
-    const serviceFee = Math.max(0, Math.round(booking.totalPrice - roomSubtotal));
+    let existingMetadata: Record<string, unknown> = {};
+    try { existingMetadata = booking.payment.metadata ? JSON.parse(booking.payment.metadata) as Record<string, unknown> : {}; } catch { /* legacy metadata */ }
+    const existingOrderId = typeof existingMetadata.midtransOrderId === "string"
+      ? existingMetadata.midtransOrderId
+      : booking.bookingCode;
+    const existingTokenExpires = booking.payment.expiryTime ?? new Date(booking.payment.updatedAt.getTime() + 24 * 60 * 60 * 1000);
+    if (
+      booking.payment.invoice
+      && (existingMetadata.origin === "MIDTRANS" || booking.payment.transactionId === booking.bookingCode)
+      && existingTokenExpires.getTime() > Date.now()
+    ) {
+      await db.payment.update({
+        where: { bookingId: booking.id },
+        data: {
+          transactionId: null,
+          expiryTime: existingTokenExpires,
+          metadata: JSON.stringify({
+            ...existingMetadata,
+            origin: "MIDTRANS",
+            midtransOrderId: existingOrderId,
+            midtransOrderIds: Array.from(new Set([
+              ...(Array.isArray(existingMetadata.midtransOrderIds) ? existingMetadata.midtransOrderIds.filter((id): id is string => typeof id === "string") : []),
+              existingOrderId,
+            ])),
+          }),
+        },
+      });
+      return NextResponse.json({ token: booking.payment.invoice });
+    }
+
+    const order = readBookingOrderSnapshot(booking.payment.metadata);
+    const midtransOrderId = existingMetadata.midtransOrderId || existingMetadata.origin === "MIDTRANS"
+      ? `${booking.bookingCode}-${randomUUID().replace(/-/g, "")}`
+      : booking.bookingCode;
+    const grossAmount = Math.round(booking.totalPrice);
+    const itemDetails = [
+      ...booking.items.map((item) => ({
+        id: item.roomId,
+        price: Math.round(item.price * item.nights),
+        quantity: 1,
+        name: `${item.room.roomType.name} - Kamar ${item.room.roomNumber}`
+      })),
+      ...(order?.selectedAddons.map((addon) => ({ id: addon.id, price: addon.lineTotal, quantity: 1, name: addon.name })) ?? [])
+    ];
+    let taxLine = grossAmount - itemDetails.reduce((sum, item) => sum + item.price, 0);
+    for (let index = itemDetails.length - 1; taxLine < 0 && index >= 0; index -= 1) {
+      const reduction = Math.min(itemDetails[index].price, -taxLine);
+      itemDetails[index].price -= reduction;
+      taxLine += reduction;
+    }
+    if (taxLine > 0) itemDetails.push({ id: "service-tax", price: taxLine, quantity: 1, name: "Tax & service" });
+    const payableItems = itemDetails.filter((item) => item.price > 0);
     const transaction = await createMidtransTransaction({
-      transaction_details: { order_id: booking.bookingCode, gross_amount: Math.round(booking.totalPrice) },
+      transaction_details: { order_id: midtransOrderId, gross_amount: grossAmount },
       ...(process.env.NEXTAUTH_URL ? {
         callbacks: {
           finish: `${process.env.NEXTAUTH_URL.replace(/\/$/, "")}/booking/success?bookingCode=${encodeURIComponent(booking.bookingCode)}`
@@ -38,23 +90,26 @@ export async function POST(_request: Request, { params }: { params: { id: string
         email: booking.user.email,
         phone: booking.user.phone ?? ""
       },
-      item_details: [
-        ...booking.items.map((item) => ({
-          id: item.roomId,
-          price: Math.round(item.price * item.nights),
-          quantity: 1,
-          name: `${item.room.roomType.name} - Kamar ${item.room.roomNumber}`
-        })),
-        ...(serviceFee > 0 ? [{ id: "service-tax", price: serviceFee, quantity: 1, name: "Tax & service" }] : [])
-      ]
+      item_details: payableItems
     });
 
     await db.payment.update({
       where: { bookingId: booking.id },
       data: {
         status: "PROCESSING",
-        transactionId: booking.bookingCode,
-        invoice: transaction.token
+        transactionId: null,
+        invoice: transaction.token,
+        expiryTime: new Date(Date.now() + 24 * 60 * 60 * 1000),
+        metadata: JSON.stringify({
+          ...existingMetadata,
+          ...(order ? { order } : {}),
+          origin: "MIDTRANS",
+          midtransOrderId,
+          midtransOrderIds: Array.from(new Set([
+            ...(Array.isArray(existingMetadata.midtransOrderIds) ? existingMetadata.midtransOrderIds.filter((id): id is string => typeof id === "string") : []),
+            midtransOrderId,
+          ])),
+        })
       }
     });
     return NextResponse.json({ token: transaction.token, redirectUrl: transaction.redirect_url });

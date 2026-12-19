@@ -2,6 +2,7 @@ import { Prisma, RoomStatus } from "@prisma/client";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { auth } from "@/auth";
+import { hasPermission, isAppRole } from "@/lib/roles";
 import { db } from "@/lib/db";
 
 const RoomUpdateSchema = z.object({
@@ -19,7 +20,7 @@ const RoomUpdateSchema = z.object({
 async function requireAdmin() {
   const session = await auth();
   if (!session?.user?.id) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  if (session.user.role !== "ADMIN") return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  if (!isAppRole(session.user.role) || !hasPermission(session.user.role, "rooms")) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   return null;
 }
 

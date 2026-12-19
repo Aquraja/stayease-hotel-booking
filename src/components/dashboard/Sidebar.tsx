@@ -3,29 +3,38 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Menu, X } from "lucide-react";
+import { hasPermission, type AppPermission } from "@/lib/roles";
 
 export type DashboardRole = "ADMIN" | "MANAGER" | "PETUGAS" | "GUEST";
 
-type MenuItem = { label: string; href: string };
+type MenuItem = { label: string; href: string; permission?: AppPermission };
 
 const menuByRole: Record<DashboardRole, MenuItem[]> = {
   ADMIN: [
     { label: "Overview", href: "/dashboard" },
-    { label: "Room Management", href: "/dashboard/rooms" },
-    { label: "Bookings", href: "/dashboard/bookings" },
-    { label: "Payments", href: "/dashboard/payments" },
-    { label: "Customers", href: "/dashboard/customers" },
-    { label: "Reports", href: "/dashboard/reports" },
-    { label: "Settings", href: "/dashboard/settings" },
-    { label: "Staff Management", href: "/admin/staff" },
+    { label: "Room Management", href: "/dashboard/rooms", permission: "rooms" },
+    { label: "Bookings", href: "/dashboard/bookings", permission: "bookings" },
+    { label: "Payments", href: "/dashboard/payments", permission: "payments" },
+    { label: "Customers", href: "/dashboard/customers", permission: "customers" },
+    { label: "Team & Access", href: "/admin/staff", permission: "staff" },
+    { label: "Reports", href: "/dashboard/reports", permission: "reports" },
+    { label: "Settings", href: "/dashboard/settings", permission: "settings" },
     { label: "Profile", href: "/admin/profile" },
   ],
   MANAGER: [
-    { label: "Overview", href: "/manager" },
+    { label: "Overview", href: "/manager", permission: "overview" },
+    { label: "Room Management", href: "/dashboard/rooms", permission: "rooms" },
+    { label: "Bookings", href: "/dashboard/bookings", permission: "bookings" },
+    { label: "Payments", href: "/dashboard/payments", permission: "payments" },
+    { label: "Customers", href: "/dashboard/customers", permission: "customers" },
+    { label: "Reports", href: "/dashboard/reports", permission: "reports" },
     { label: "Profile", href: "/manager/profile" },
   ],
   PETUGAS: [
-    { label: "Front desk", href: "/petugas" },
+    { label: "Overview", href: "/petugas", permission: "overview" },
+    { label: "Bookings", href: "/admin/bookings", permission: "bookings" },
+    { label: "Payments", href: "/admin/payments", permission: "payments" },
+    { label: "Customers", href: "/dashboard/customers", permission: "customers" },
     { label: "Profile", href: "/petugas/profile" },
   ],
   GUEST: [
@@ -38,7 +47,7 @@ const menuByRole: Record<DashboardRole, MenuItem[]> = {
 const homeByRole: Record<DashboardRole, string> = {
   ADMIN: "/dashboard",
   MANAGER: "/manager",
-  PETUGAS: "/petugas",
+  PETUGAS: "/admin/bookings",
   GUEST: "/my-bookings",
 };
 
@@ -65,7 +74,7 @@ export function Sidebar({
   role = "ADMIN",
 }: SidebarProps) {
   const [isOpen, setIsOpen] = useState(false);
-  const menuItems = menuByRole[role];
+  const menuItems = menuByRole[role].filter((item) => !item.permission || hasPermission(role, item.permission));
 
   const selectMenu = (menu: string) => {
     onMenuClick?.(menu);

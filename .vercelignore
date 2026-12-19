@@ -1,0 +1,24 @@
+
+# Dependencies
+node_modules
+
+# Build cache
+.next
+.turbo
+coverage
+dist
+build
+
+# Git
+.git
+
+# Development reference
+references/StayEase-Design-Reference.pdf
+
+# Logs
+*.log
+
+# Local credentials and developer-only configuration
+.env
+.env.*
+.neon

@@ -3,6 +3,7 @@ import { auth } from "@/auth";
 import { db } from "@/lib/db";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
 import { HotelSettingsForm } from "@/components/dashboard/HotelSettingsForm";
+import { hasPermission, isAppRole } from "@/lib/roles";
 
 type HotelSettingsRecord = {
   id: string;
@@ -19,7 +20,7 @@ type HotelSettingsRecord = {
 export default async function DashboardSettingsPage() {
   const session = await auth();
   if (!session?.user?.id) redirect("/login");
-  if (session.user.role !== "ADMIN") redirect("/dashboard");
+  if (!isAppRole(session.user.role) || !hasPermission(session.user.role, "settings")) redirect("/admin");
   const hotels = await db.$queryRaw<HotelSettingsRecord[]>`
     SELECT "id", "name", "address", "email", "phone", "description",
       "checkInTime", "checkOutTime", "cancellationPolicy"

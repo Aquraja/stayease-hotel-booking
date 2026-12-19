@@ -1,3 +1,5 @@
+@import url("https://fonts.googleapis.com/css2?family=Fraunces:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&display=swap");
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -5,18 +7,22 @@
 :root {
   color-scheme: light;
   --primary: #A6833D;
+  --gold-deep: #7C6128;
+  --gold-soft: #E7D9B6;
   --ink: #201C16;
+  --ink-soft: #4A443A;
   --canvas: #FBF7F0;
   --surface: #FFFFFF;
   --border: #E7DFD0;
   --success: #4B5A45;
+  --sage-soft: #DCE4D6;
   --warning: #A6833D;
   --danger: #A3433A;
 }
 
 body {
   margin: 0;
-  font-family: "Segoe UI", Roboto, system-ui, sans-serif;
+  font-family: "Manrope", Arial, sans-serif;
   background: #FBF7F0;
   color: #201C16;
 }
@@ -30,7 +36,7 @@ html {
 }
 
 h1, h2, h3 {
-  font-family: Georgia, Cambria, serif;
+  font-family: "Fraunces", Georgia, serif;
 }
 
 h1 {

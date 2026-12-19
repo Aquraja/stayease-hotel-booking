@@ -12,5 +12,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "bookingId is required" }, { status: 400 });
   }
 
-  return initializeBookingPayment(request, { params: { id: bookingId.trim() } });
+  const result = await initializeBookingPayment(request, { params: { id: bookingId.trim() } });
+  return result;
 }

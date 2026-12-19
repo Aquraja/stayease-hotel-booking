@@ -1,20 +1,22 @@
-node_modules/
-.next/
-out/
-build/
-coverage/
+
+node_modules
+.next
+.git
+.vercel
 .env
+.env.*
+*.log
+
+# Local credentials and generated TypeScript cache
 .env.local
 .env*.local
-*.log
-.DS_Store
 prisma/.env
 .neon
-
-# TypeScript build cache
 *.tsbuildinfo
 
-*.tsbuildinfo
+# Local OS/build output
+.DS_Store
+out
 
-# Large design reference PDF
+# Design reference is for local use only
 references/StayEase-Design-Reference.pdf

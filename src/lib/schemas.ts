@@ -22,7 +22,17 @@ export const BookingSchema = z.object({
   checkOutDate: z.string().datetime(),
   totalGuests: z.number().int().min(1),
   roomIds: z.array(z.string()).min(1),
-  specialRequests: z.string().optional()
+  specialRequests: z.string().optional(),
+  addOnIds: z.array(z.enum([
+    "mini-fridge",
+    "extra-bedding",
+    "extra-bed",
+    "airport-pickup",
+    "early-check-in",
+    "late-check-out",
+    "breakfast-delivery",
+    "romantic-decoration"
+  ])).optional().default([])
 });
 
 export const ReviewSchema = z.object({

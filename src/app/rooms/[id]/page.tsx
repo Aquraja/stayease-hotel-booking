@@ -16,7 +16,7 @@ export default async function RoomDetailPage({
   const room = await db.room.findUnique({
     where: { id: params.id },
     include: {
-      roomType: true,
+      roomType: { select: { id: true, name: true, description: true, maxGuests: true, basePrice: true } },
       amenities: { include: { amenity: true } },
     },
   });
@@ -52,16 +52,15 @@ export default async function RoomDetailPage({
             <div className="pt-8">
               <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-stayease-primary">Room {room.roomNumber}</p>
               <h1 className="mt-2 font-serif text-[56px] font-bold leading-tight text-stayease-ink">{room.roomType.name}</h1>
-              {room.description && <p className="mt-4 max-w-[720px] text-base leading-7 text-stayease-ink/70">{room.description}</p>}
+              {(room.description || room.roomType.description) && <p className="mt-4 max-w-[720px] text-base leading-7 text-stayease-ink/70">{room.description || room.roomType.description}</p>}
               <h2 className="mt-8 font-serif text-[24px] font-bold text-stayease-ink">Room overview</h2>
               <p className="mt-3 text-sm text-stayease-ink/70">Capacity: up to {room.maxGuests} guests</p>
-              <p className="mt-2 text-xs text-stayease-ink/55">Room size and bed configuration have not been provided for this room.</p>
               <h3 className="mt-6 font-semibold text-stayease-ink">Amenities</h3>
               {room.amenities.length ? <ul className="mt-3 flex flex-wrap gap-2">{room.amenities.map(({ amenity }) => <li key={amenity.id} className="rounded-full bg-stayease-canvas px-3 py-1.5 text-xs text-stayease-ink/75">{amenity.name}</li>)}</ul> : <p className="mt-2 text-sm text-stayease-ink/60">No room amenities are listed.</p>}
             </div>
           </section>
 
-          <aside className="h-fit rounded-[12px] bg-white p-6 shadow-[0_4px_18px_rgba(51,51,51,0.08)]">
+          <aside className="h-fit rounded-[12px] bg-white p-6 shadow-[0_4px_18px_rgba(51,51,51,0.08)] lg:sticky lg:top-24">
             <p className="text-[36px] font-bold text-stayease-primary">{formatPrice(room.price)} <span className="text-[12px] font-normal text-[#666666]">/ night</span></p>
             <p className={`mt-2 text-sm font-medium ${available ? "text-stayease-success" : "text-stayease-danger"}`}>{available ? "Available" : "Not available for the selected stay"}</p>
             <form action="/booking" className="mt-6 space-y-5">

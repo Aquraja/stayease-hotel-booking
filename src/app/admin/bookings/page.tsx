@@ -1,9 +1,14 @@
 import { DashboardFrame } from '@/components/dashboard/DashboardFrame';
 import { BookingManagementAdmin } from '@/components/admin/BookingManagementAdmin';
+import { auth } from '@/auth';
+import { redirect } from 'next/navigation';
 
-export default function AdminBookingsPage() {
+export default async function AdminBookingsPage() {
+  const session = await auth();
+  if (!session?.user?.id) redirect('/login');
+  const role = session.user.role === 'PETUGAS' ? 'PETUGAS' : 'ADMIN';
   return (
-    <DashboardFrame role="ADMIN" activeMenu="Bookings" userName="Administrator">
+    <DashboardFrame role={role} activeMenu="Bookings" userName={session.user.name ?? 'Team member'} userEmail={session.user.email ?? undefined}>
       <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
         <div>
           <p className="text-sm font-semibold uppercase tracking-widest text-stayease-primary">Admin · Bookings</p>

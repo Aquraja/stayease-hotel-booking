@@ -5,11 +5,12 @@ import { formatPrice } from "@/lib/utils";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
 import { RoomTypeActions } from "@/components/dashboard/RoomTypeActions";
 import { RoomManagement } from "@/components/dashboard/RoomManagement";
+import { hasPermission, isAppRole } from "@/lib/roles";
 
 export default async function DashboardRoomsPage() {
   const session = await auth();
   if (!session?.user?.id) redirect("/login");
-  if (session.user.role !== "ADMIN") redirect("/dashboard");
+  if (!isAppRole(session.user.role) || !hasPermission(session.user.role, "rooms")) redirect("/admin");
 
   const roomTypes = await db.roomType.findMany({
     include: { rooms: { select: { status: true } } },
@@ -17,7 +18,7 @@ export default async function DashboardRoomsPage() {
   });
 
   return (
-    <DashboardShell activeMenu="Room Management" title="Room management" description="Manage room types, pricing, and room availability." userName={session.user.name ?? "Administrator"} userEmail={session.user.email ?? undefined}>
+    <DashboardShell activeMenu="Room Management" title="Room management" description="Manage room types, pricing, and room availability." userName={session.user.name ?? "Administrator"} userEmail={session.user.email ?? undefined} userRole={session.user.role as "ADMIN" | "MANAGER" | "PETUGAS" | "GUEST"}>
       <div className="flex flex-wrap items-center justify-between gap-4">
         <p className="text-sm text-[#716B61]">
             {roomTypes.length} room types · {roomTypes.reduce((sum, type) => sum + type.rooms.length, 0)} rooms total

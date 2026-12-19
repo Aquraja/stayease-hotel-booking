@@ -6,6 +6,7 @@ import { formatDate, formatPrice } from "@/lib/utils";
 import { SiteLayout } from "@/components/common/SiteLayout";
 import { Card } from "@/components/ui/Card";
 import { PrintInvoiceButton } from "@/components/booking/PrintInvoiceButton";
+import { readBookingOrderSnapshot } from "@/lib/booking-addons";
 
 export const dynamic = "force-dynamic";
 
@@ -33,6 +34,7 @@ export default async function BookingSuccessPage({
     }
   });
   if (!booking) notFound();
+  const savedOrder = readBookingOrderSnapshot(booking.payment?.metadata);
 
   return (
     <SiteLayout>
@@ -50,6 +52,10 @@ export default async function BookingSuccessPage({
               <div><dt className="text-slate-500">Kamar</dt><dd className="mt-1 font-medium">{booking.items.map((item) => `${item.room.roomType.name} (${item.room.roomNumber})`).join(", ")}</dd></div>
               <div><dt className="text-slate-500">Total</dt><dd className="mt-1 font-medium">{formatPrice(booking.totalPrice)}</dd></div>
             </dl>
+            {savedOrder?.selectedAddons.length ? <div className="mt-5 border-t border-stayease-border pt-4">
+              <h2 className="text-sm font-semibold text-stayease-ink">Stay add-ons</h2>
+              <ul className="mt-2 space-y-2 text-sm text-slate-600">{savedOrder.selectedAddons.map((addon) => <li key={addon.id} className="flex justify-between gap-3"><span>{addon.name}</span><span>{formatPrice(addon.lineTotal)}</span></li>)}</ul>
+            </div> : null}
           </div>
           <div className="mt-6 flex flex-wrap gap-3">
             <PrintInvoiceButton />

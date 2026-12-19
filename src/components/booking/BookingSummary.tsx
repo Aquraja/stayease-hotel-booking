@@ -1,5 +1,6 @@
 import { format } from "date-fns";
 import { Card, PriceDisplay } from "@/components/ui";
+import { BookingOrderSnapshot, calculateBookingOrder } from "@/lib/booking-addons";
 
 export interface BookingSummaryProps {
   roomName: string;
@@ -9,6 +10,7 @@ export interface BookingSummaryProps {
   pricePerNight: number;
   guests?: number;
   taxPercentage?: number;
+  order?: BookingOrderSnapshot;
 }
 
 export function BookingSummary({
@@ -19,10 +21,10 @@ export function BookingSummary({
   pricePerNight,
   guests,
   taxPercentage = 10,
+  order,
 }: BookingSummaryProps) {
-  const roomTotal = pricePerNight * nights;
-  const tax = Math.round(roomTotal * (taxPercentage / 100));
-  const total = roomTotal + tax;
+  const calculatedOrder = calculateBookingOrder(pricePerNight, nights, []);
+  const summary = order ?? calculatedOrder;
 
   return (
     <Card className="space-y-4 border-stayease-border bg-stayease-canvas p-6 hover:shadow-sm">
@@ -44,11 +46,21 @@ export function BookingSummary({
           <span className="text-gray-600">
             Room price ({nights} {nights === 1 ? "night" : "nights"})
           </span>
-          <PriceDisplay amount={roomTotal} size="sm" />
+          <PriceDisplay amount={summary.roomSubtotal} size="sm" />
         </div>
+        {summary.selectedAddons.map((addon) => (
+          <div key={addon.id} className="flex items-center justify-between gap-4 text-sm">
+            <span className="text-gray-600">{addon.name}{addon.billing === "per-night" ? ` (${nights} ${nights === 1 ? "night" : "nights"})` : ""}</span>
+            <PriceDisplay amount={addon.lineTotal} size="sm" />
+          </div>
+        ))}
+        {summary.addonsSubtotal > 0 && <div className="flex items-center justify-between gap-4 border-t border-stayease-border pt-3 text-sm font-medium">
+          <span className="text-stayease-ink">Add-ons</span>
+          <PriceDisplay amount={summary.addonsSubtotal} size="sm" />
+        </div>}
         <div className="flex items-center justify-between gap-4 text-sm">
           <span className="text-gray-600">Tax &amp; service ({taxPercentage}%)</span>
-          <PriceDisplay amount={tax} size="sm" />
+          <PriceDisplay amount={summary.tax} size="sm" />
         </div>
       </section>
 
@@ -56,7 +68,7 @@ export function BookingSummary({
 
       <div className="flex items-center justify-between gap-4">
         <span className="text-heading font-semibold text-stayease-primary">Total</span>
-        <PriceDisplay amount={total} size="lg" highlight />
+        <PriceDisplay amount={summary.total} size="lg" highlight />
       </div>
     </Card>
   );

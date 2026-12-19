@@ -42,6 +42,22 @@ async function main() {
       data: { name: "Suite Room", maxGuests: 4, basePrice: 1000000 },
     });
 
+    const studioType = await db.roomType.upsert({
+      where: { name: "Studio Room" },
+      update: { description: "Single/queen bed · 20 m² · Work desk, compact kitchenette · Budget Friendly", maxGuests: 1, basePrice: 480000 },
+      create: { name: "Studio Room", description: "Single/queen bed · 20 m² · Work desk, compact kitchenette · Budget Friendly", maxGuests: 1, basePrice: 480000 },
+    });
+    const twinType = await db.roomType.upsert({
+      where: { name: "Twin Room" },
+      update: { description: "2 single beds · 28 m² · City view, work desk", maxGuests: 2, basePrice: 700000 },
+      create: { name: "Twin Room", description: "2 single beds · 28 m² · City view, work desk", maxGuests: 2, basePrice: 700000 },
+    });
+    const honeymoonType = await db.roomType.upsert({
+      where: { name: "Honeymoon Suite" },
+      update: { description: "King bed · 2 guests · 40 m² · Private balcony, jacuzzi · Romantic Pick", maxGuests: 2, basePrice: 1650000 },
+      create: { name: "Honeymoon Suite", description: "King bed · 2 guests · 40 m² · Private balcony, jacuzzi · Romantic Pick", maxGuests: 2, basePrice: 1650000 },
+    });
+
     // Create test users
     const hashedPassword = await hash("123456", 10);
 
@@ -126,6 +142,81 @@ async function main() {
           images: [
             "https://images.unsplash.com/photo-1584822261290-991b38693d1b?auto=format&fit=crop&w=800&q=60",
           ],
+        },
+      });
+    }
+
+    const addedRoomTypes = [
+      {
+        roomNumber: "STUDIO-01",
+        type: studioType,
+        price: 480000,
+        maxGuests: 1,
+        description: "Single/queen bed · 20 m² · Work desk, compact kitchenette",
+        amenities: ["Work desk", "Compact kitchenette"],
+        images: [
+          "https://images.unsplash.com/photo-1590490359683-658d3d23f972?auto=format&fit=crop&w=1200&q=85",
+          "https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=900&q=85",
+          "https://images.unsplash.com/photo-1595576508898-0ad5c879a061?auto=format&fit=crop&w=900&q=85",
+          "https://images.unsplash.com/photo-1566665797739-1674de7a421a?auto=format&fit=crop&w=900&q=85",
+          "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=900&q=85",
+        ],
+      },
+      {
+        roomNumber: "TWIN-01",
+        type: twinType,
+        price: 700000,
+        maxGuests: 2,
+        description: "2 single beds · 28 m² · City view, work desk",
+        amenities: ["City view", "Work desk"],
+        images: [
+          "https://images.unsplash.com/photo-1631049307264-da0ec9d70304?auto=format&fit=crop&w=1200&q=85",
+          "https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=900&q=85",
+          "https://images.unsplash.com/photo-1595576508898-0ad5c879a061?auto=format&fit=crop&w=900&q=85",
+          "https://images.unsplash.com/photo-1566665797739-1674de7a421a?auto=format&fit=crop&w=900&q=85",
+          "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=900&q=85",
+        ],
+      },
+      {
+        roomNumber: "HONEYMOON-01",
+        type: honeymoonType,
+        price: 1650000,
+        maxGuests: 2,
+        description: "King bed · 2 guests · 40 m² · Private balcony, jacuzzi",
+        amenities: ["Private balcony", "Jacuzzi", "Romantic room decoration"],
+        images: [
+          "https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1200&q=85",
+          "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=900&q=85",
+          "https://images.unsplash.com/photo-1590490359683-658d3d23f972?auto=format&fit=crop&w=900&q=85",
+          "https://images.unsplash.com/photo-1566665797739-1674de7a421a?auto=format&fit=crop&w=900&q=85",
+          "https://images.unsplash.com/photo-1595576508898-0ad5c879a061?auto=format&fit=crop&w=900&q=85",
+        ],
+      },
+    ];
+
+    for (const room of addedRoomTypes) {
+      const existingRoom = await db.room.findFirst({ where: { hotelId: hotelData.id, roomNumber: room.roomNumber } });
+      if (existingRoom) continue;
+      await db.room.create({
+        data: {
+          roomNumber: room.roomNumber,
+          hotelId: hotelData.id,
+          roomTypeId: room.type.id,
+          floor: 1,
+          price: room.price,
+          maxGuests: room.maxGuests,
+          description: room.description,
+          images: room.images,
+          amenities: {
+            create: room.amenities.map((name) => ({
+              amenity: {
+                connectOrCreate: {
+                  where: { hotelId_name: { hotelId: hotelData.id, name } },
+                  create: { hotelId: hotelData.id, name },
+                },
+              },
+            })),
+          },
         },
       });
     }

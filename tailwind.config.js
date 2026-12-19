@@ -13,12 +13,17 @@ module.exports = {
         stayease: {
           primary: "#A6833D",
           gold: "#A6833D",
+          goldDeep: "#7C6128",
+          goldSoft: "#E7D9B6",
           cream: "#FBF7F0",
           ink: "#201C16",
+          inkSoft: "#4A443A",
           canvas: "#FBF7F0",
           dark: "#201C16",
           border: "#E7DFD0",
           success: "#4B5A45",
+          sage: "#4B5A45",
+          sageSoft: "#DCE4D6",
           warning: "#A6833D",
           danger: "#A3433A",
         },
@@ -30,8 +35,8 @@ module.exports = {
         caption: ["12px", { lineHeight: "1.4", fontWeight: "500" }],
       },
       fontFamily: {
-        sans: ["Segoe UI", "Roboto", "system-ui", "sans-serif"],
-        serif: ["Georgia", "Cambria", "serif"],
+        sans: ["Manrope", "Arial", "sans-serif"],
+        serif: ["Fraunces", "Georgia", "serif"],
       },
       spacing: {
         gutter: "1rem",
@@ -40,6 +45,7 @@ module.exports = {
       borderRadius: {
         card: "0.75rem",
         button: "0.5rem",
+        pill: "9999px",
       },
     },
   },

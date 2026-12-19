@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
+import { hasPermission, isAppRole } from "@/lib/roles";
 
 const CustomerUpdateSchema = z.object({
   name: z.string().trim().min(2).max(120),
@@ -14,7 +15,7 @@ const CustomerUpdateSchema = z.object({
 export async function PATCH(request: Request, { params }: { params: { id: string } }) {
   const session = await auth();
   if (!session?.user?.id) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  if (session.user.role !== "ADMIN") return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  if (!isAppRole(session.user.role) || !hasPermission(session.user.role, "customers")) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
   let input: unknown;
   try {

@@ -4,11 +4,12 @@ import { db } from "@/lib/db";
 import { formatDate } from "@/lib/utils";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
 import { CustomerEditAction } from "@/components/dashboard/CustomerEditAction";
+import { hasPermission, isAppRole } from "@/lib/roles";
 
 export default async function DashboardCustomersPage({ searchParams }: { searchParams?: { search?: string } }) {
   const session = await auth();
   if (!session?.user?.id) redirect("/login");
-  if (session.user.role !== "ADMIN") redirect("/dashboard");
+  if (!isAppRole(session.user.role) || !hasPermission(session.user.role, "customers")) redirect("/admin");
   const search = searchParams?.search?.trim();
   const customers = await db.user.findMany({
     where: { role: "GUEST", ...(search ? { OR: [{ name: { contains: search, mode: "insensitive" } }, { email: { contains: search, mode: "insensitive" } }] } : {}) },
@@ -26,7 +27,7 @@ export default async function DashboardCustomersPage({ searchParams }: { searchP
   });
 
   return (
-    <DashboardShell activeMenu="Customers" title="Customer management" description="View registered guests and their booking activity." userName={session.user.name ?? "Administrator"} userEmail={session.user.email ?? undefined}>
+    <DashboardShell activeMenu="Customers" title="Customer management" description="View registered guests and their booking activity." userName={session.user.name ?? "Administrator"} userEmail={session.user.email ?? undefined} userRole={session.user.role as "ADMIN" | "MANAGER" | "PETUGAS" | "GUEST"}>
       <form className="flex max-w-[500px] flex-col gap-5 sm:flex-row sm:items-end">
         <label className="flex w-full flex-col gap-2 text-[11px] font-semibold uppercase tracking-wide text-[#514B42] sm:max-w-[320px]">
           Search customer

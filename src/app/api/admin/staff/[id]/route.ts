@@ -12,6 +12,7 @@ const StaffUpdateSchema = z.object({
   email: z.string().email().optional(),
   phone: z.string().trim().min(1).max(20).optional().nullable(),
   role: z.enum(["ADMIN", "MANAGER", "PETUGAS"]).optional(),
+  shift: z.enum(["Morning", "Afternoon", "Night"]).nullable().optional(),
   isActive: z.boolean().optional(),
   password: z.string().min(6).max(100).optional(),
 }).strict();
@@ -60,14 +61,29 @@ export async function PUT(request: Request, { params }: { params: { id: string }
 
   try {
     const updateData: Prisma.UserUpdateInput = { ...parsed.data };
+    delete (updateData as Prisma.UserUpdateInput & { shift?: unknown }).shift;
     if (parsed.data.password) {
       updateData.password = await hash(parsed.data.password, 10);
     }
 
-    const staff = await db.user.update({
-      where: { id: params.id },
-      data: updateData,
-      select: { id: true, email: true, name: true, phone: true, role: true, isActive: true, createdAt: true },
+    const staff = await db.$transaction(async (transaction) => {
+      const member = await transaction.user.update({
+        where: { id: params.id },
+        data: updateData,
+        select: { id: true, email: true, name: true, phone: true, role: true, isActive: true, createdAt: true },
+      });
+      const effectiveRole = parsed.data.role ?? member.role;
+      if (effectiveRole === "PETUGAS" && parsed.data.shift) {
+        await transaction.systemSettings.upsert({
+          where: { key: `staff-shift:${member.id}` },
+          create: { key: `staff-shift:${member.id}`, value: parsed.data.shift, description: "Staff shift" },
+          update: { value: parsed.data.shift },
+        });
+      } else if (effectiveRole !== "PETUGAS") {
+        await transaction.systemSettings.deleteMany({ where: { key: `staff-shift:${member.id}` } });
+      }
+      const shiftSetting = await transaction.systemSettings.findUnique({ where: { key: `staff-shift:${member.id}` }, select: { value: true } });
+      return { ...member, shift: shiftSetting?.value ?? null };
     });
     return NextResponse.json({ staff });
   } catch (error) {
@@ -87,16 +103,14 @@ export async function DELETE(request: Request, { params }: { params: { id: strin
   if (denial) return denial;
 
   try {
-    // Check if deleting self
+    // Keep historical booking and account records by deactivating rather than deleting.
     const session = await auth();
     if (session?.user?.id === params.id) {
       return NextResponse.json({ error: "Cannot delete your own account" }, { status: 400 });
     }
 
-    await db.user.delete({
-      where: { id: params.id },
-    });
-    return NextResponse.json({ success: true });
+    await db.user.update({ where: { id: params.id }, data: { isActive: false } });
+    return NextResponse.json({ success: true, isActive: false });
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025") {
       return NextResponse.json({ error: "Staff not found" }, { status: 404 });

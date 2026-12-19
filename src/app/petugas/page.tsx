@@ -9,7 +9,7 @@ export default async function PetugasPage() {
   const end = new Date(start);
   end.setDate(end.getDate() + 1);
 
-  const [checkIns, checkOuts, maintenance, occupied] = await Promise.all([
+  const [checkIns, checkOuts, pendingCheckIns] = await Promise.all([
     db.booking.findMany({
       where: { checkInDate: { gte: start, lt: end }, status: 'CONFIRMED' },
       include: { user: { select: { name: true } }, items: { include: { room: { select: { roomNumber: true } } } } },
@@ -18,37 +18,30 @@ export default async function PetugasPage() {
       where: { checkOutDate: { gte: start, lt: end }, status: 'CHECKED_IN' },
       include: { user: { select: { name: true } }, items: { include: { room: { select: { roomNumber: true } } } } },
     }),
-    db.room.count({ where: { status: 'MAINTENANCE' } }),
-    db.room.count({ where: { status: 'OCCUPIED' } }),
+    db.booking.count({ where: { checkInDate: { gte: start, lt: end }, status: 'PENDING' } }),
   ]);
 
-  const totalRooms = await db.room.count();
-
   return (
-    <DashboardFrame role="PETUGAS" activeMenu="Front desk" userName="Petugas">
+    <DashboardFrame role="PETUGAS" activeMenu="Overview" userName="Petugas">
       <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
         <div>
           <p className="text-sm font-semibold uppercase tracking-widest text-stayease-primary">Petugas</p>
-          <h1 className="interactive-heading mt-2 text-3xl font-bold text-stayease-ink">Dashboard Petugas</h1>
-          <p className="mt-2 text-slate-600">Kelola check-in/out dan status kamar.</p>
+          <h1 className="interactive-heading mt-2 text-3xl font-bold text-stayease-ink">Today&apos;s activity</h1>
+          <p className="mt-2 text-slate-600">Arrivals and departures scheduled for today.</p>
         </div>
 
-        <section className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <section className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <Card className="p-5">
-            <p className="text-sm text-slate-600">Todays Check-ins</p>
+            <p className="text-sm text-slate-600">Arrivals</p>
             <p className="mt-2 text-2xl font-bold">{checkIns.length}</p>
           </Card>
           <Card className="p-5">
-            <p className="text-sm text-slate-600">Todays Check-outs</p>
+            <p className="text-sm text-slate-600">Departures</p>
             <p className="mt-2 text-2xl font-bold">{checkOuts.length}</p>
           </Card>
           <Card className="p-5">
-            <p className="text-sm text-slate-600">Rooms in Maintenance</p>
-            <p className="mt-2 text-2xl font-bold">{maintenance}</p>
-          </Card>
-          <Card className="p-5">
-            <p className="text-sm text-slate-600">Occupied Rooms</p>
-            <p className="mt-2 text-2xl font-bold">{occupied}/{totalRooms}</p>
+            <p className="text-sm text-slate-600">Pending check-ins</p>
+            <p className="mt-2 text-2xl font-bold">{pendingCheckIns}</p>
           </Card>
         </section>
 

@@ -3,11 +3,12 @@ import { auth } from "@/auth";
 import { db } from "@/lib/db";
 import { formatPrice } from "@/lib/utils";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
+import { hasPermission, isAppRole } from "@/lib/roles";
 
 export default async function DashboardPaymentsPage() {
   const session = await auth();
   if (!session?.user?.id) redirect("/login");
-  if (session.user.role !== "ADMIN") redirect("/dashboard");
+  if (!isAppRole(session.user.role) || !hasPermission(session.user.role, "payments")) redirect("/admin");
   const [paid, pending, failed, total, payments] = await Promise.all([
     db.payment.count({ where: { status: "PAID" } }),
     db.payment.count({ where: { status: "PENDING" } }),
@@ -24,7 +25,7 @@ export default async function DashboardPaymentsPage() {
   ];
 
   return (
-    <DashboardShell activeMenu="Payments" title="Payment management" description="Track simulated payments and reconcile booking status." userName={session.user.name ?? "Administrator"} userEmail={session.user.email ?? undefined}>
+    <DashboardShell activeMenu="Payments" title="Payment management" description="Track payments and reconcile booking status." userName={session.user.name ?? "Administrator"} userEmail={session.user.email ?? undefined} userRole={session.user.role as "ADMIN" | "MANAGER" | "PETUGAS" | "GUEST"}>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{cards.map(([label, value, description]) => (
         <section key={String(label)} className="admin-card-enter min-h-[132px] rounded-2xl border border-[#E8E0D3] bg-white p-5 shadow-[0_8px_24px_rgba(54,44,31,.04)]"><p className="text-[13px] text-[#716B61]">{label}</p><p className="mt-3 text-[28px] font-bold text-[#29251F]">{value}</p><p className="mt-2 text-[11px] text-[#777168]">{description}</p></section>
       ))}</div>

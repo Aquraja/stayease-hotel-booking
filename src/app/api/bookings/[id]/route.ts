@@ -11,7 +11,7 @@ export async function GET(_request: Request, { params }: { params: { id: string 
       where: { id: params.id, userId: session.user.id },
       include: {
         items: { include: { room: { include: { roomType: true } } } },
-        payment: true,
+        payment: { select: { amount: true, status: true, paymentMethod: true, paidAt: true, createdAt: true } },
       },
     });
     if (!booking) return NextResponse.json({ error: "Booking not found" }, { status: 404 });

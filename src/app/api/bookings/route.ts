@@ -3,6 +3,7 @@ import { auth } from "@/auth";
 import { db } from "@/lib/db";
 import { BookingSchema } from "@/lib/schemas";
 import { calculateNights, generateBookingCode } from "@/lib/utils";
+import { calculateBookingOrder } from "@/lib/booking-addons";
 
 export async function POST(req: NextRequest) {
   try {
@@ -43,8 +44,9 @@ export async function POST(req: NextRequest) {
         price: room.price,
         nights
       }));
-      const subtotal = bookingItems.reduce((sum, item) => sum + item.price * item.nights, 0);
-      const totalPrice = subtotal + Math.round(subtotal * 0.1);
+      const roomRate = bookingItems.reduce((sum, item) => sum + item.price, 0);
+      const order = calculateBookingOrder(roomRate, nights, validated.addOnIds);
+      const totalPrice = order.total;
       return transaction.booking.create({
         data: {
           bookingCode: generateBookingCode(),
@@ -56,12 +58,14 @@ export async function POST(req: NextRequest) {
           status: "PENDING",
           specialRequests: validated.specialRequests,
           items: { create: bookingItems },
-          payment: { create: { amount: totalPrice, status: "PENDING" } }
+          payment: { create: { amount: totalPrice, status: "PENDING", metadata: JSON.stringify({ version: 1, order }) } }
         },
-        include: { items: true, payment: true }
+      include: { items: true, payment: { select: { id: true, amount: true, status: true, metadata: true } } }
       });
     });
-    return NextResponse.json({ booking }, { status: 201 });
+    let order = null;
+    try { order = booking.payment?.metadata ? JSON.parse(booking.payment.metadata).order ?? null : null; } catch { order = null; }
+    return NextResponse.json({ booking: { ...booking, payment: booking.payment ? { id: booking.payment.id, amount: booking.payment.amount, status: booking.payment.status } : null }, order }, { status: 201 });
   } catch (error) {
     if (error instanceof Error && (error.message === "Some rooms are not available" || error.message === "Guest count exceeds room capacity")) {
       return NextResponse.json({ error: error.message }, { status: 400 });
@@ -77,7 +81,7 @@ export async function GET() {
     if (!session?.user?.id) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     const bookings = await db.booking.findMany({
       where: { userId: session.user.id },
-      include: { items: { include: { room: true } }, payment: true },
+      include: { items: { include: { room: true } }, payment: { select: { amount: true, status: true, paymentMethod: true, paidAt: true, createdAt: true } } },
       orderBy: { createdAt: "desc" }
     });
     return NextResponse.json({ bookings });

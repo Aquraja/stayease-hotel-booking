@@ -8,6 +8,9 @@ import GuestForm, { GuestFormData } from '@/components/booking/GuestForm';
 import BookingSummary from '@/components/booking/BookingSummary';
 import PaymentMethod from '@/components/booking/PaymentMethod';
 import { formatDateInput } from '@/lib/utils';
+import { BOOKING_ADDONS, BookingAddonId, BookingOrderSnapshot, calculateBookingOrder } from '@/lib/booking-addons';
+import { PriceDisplay } from '@/components/ui';
+import Script from 'next/script';
 
 type Step = 'guest-info' | 'payment';
 
@@ -44,6 +47,10 @@ export default function CheckoutPage() {
   const [creatingBooking, setCreatingBooking] = useState(false);
   const [startingPayment, setStartingPayment] = useState(false);
   const [loadingRoom, setLoadingRoom] = useState(true);
+  const [selectedAddonIds, setSelectedAddonIds] = useState<BookingAddonId[]>([]);
+  const [orderSnapshot, setOrderSnapshot] = useState<BookingOrderSnapshot | null>(null);
+  const [manualProof, setManualProof] = useState<File | null>(null);
+  const [submittingProof, setSubmittingProof] = useState(false);
 
   useEffect(() => {
     if (!roomId) {
@@ -79,6 +86,7 @@ export default function CheckoutPage() {
   const validDates = Number.isFinite(nights) && nights > 0;
   const roomName = roomData ? `${roomData.roomType.name} · ${roomData.roomNumber}` : '';
   const pricePerNight = roomData?.price ?? 0;
+  const currentOrder = orderSnapshot ?? calculateBookingOrder(pricePerNight, nights, selectedAddonIds);
   const handleGuestSubmit = async (data: GuestFormData) => {
     setCreatingBooking(true);
     setPaymentError('');
@@ -92,12 +100,15 @@ export default function CheckoutPage() {
           checkOutDate: checkOut.toISOString(),
           totalGuests: guests,
           specialRequests: data.specialRequest ?? '',
+          addOnIds: selectedAddonIds,
         }),
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error ?? 'Unable to create your booking.');
       setPaymentBookingId(result.booking.id);
       setBookingId(result.booking.bookingCode);
+      const savedOrder = result.order as BookingOrderSnapshot | null;
+      if (savedOrder) setOrderSnapshot(savedOrder);
       setGuestData(data);
       setCurrentStep('payment');
     } catch (cause) {
@@ -115,23 +126,56 @@ export default function CheckoutPage() {
     setStartingPayment(true);
     setPaymentError('');
     try {
-      const response = await fetch('/api/payment/snap-token', {
+      const response = await fetch('/api/payment/create-transaction', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ bookingId: paymentBookingId }),
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error ?? 'Unable to start payment.');
-      if (typeof result.redirectUrl !== 'string') throw new Error('Midtrans did not return a checkout URL.');
-      window.location.assign(result.redirectUrl);
+      if (typeof result.token !== 'string') throw new Error('Midtrans did not return a payment token.');
+      if (!window.snap) throw new Error('Secure payment is still loading. Please try again.');
+      window.snap.pay(result.token, {
+        onSuccess: () => { window.location.assign(`/booking/success?bookingCode=${encodeURIComponent(bookingId)}`); },
+        onPending: () => { window.location.assign(`/booking/success?bookingCode=${encodeURIComponent(bookingId)}`); },
+        onError: () => { setPaymentError('Midtrans could not complete the payment. Please try again.'); setStartingPayment(false); },
+        onClose: () => { setStartingPayment(false); },
+      });
     } catch (cause) {
       setPaymentError(cause instanceof Error ? cause.message : 'Unable to start payment.');
       setStartingPayment(false);
     }
   };
 
+  const handleManualProof = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!paymentBookingId || !manualProof) {
+      setPaymentError('Select a transfer proof image first.');
+      return;
+    }
+    setSubmittingProof(true);
+    setPaymentError('');
+    try {
+      const formData = new FormData();
+      formData.set('bookingId', paymentBookingId);
+      formData.set('proof', manualProof);
+      const response = await fetch('/api/payment/manual-proof', { method: 'POST', body: formData });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error ?? 'Unable to submit transfer proof.');
+      window.location.assign(`/booking/success?bookingCode=${encodeURIComponent(bookingId)}`);
+    } catch (cause) {
+      setPaymentError(cause instanceof Error ? cause.message : 'Unable to submit transfer proof.');
+      setSubmittingProof(false);
+    }
+  };
+
   return (
     <>
+      <Script
+        src={process.env.NEXT_PUBLIC_MIDTRANS_IS_PRODUCTION === 'true' ? 'https://app.midtrans.com/snap/snap.js' : 'https://app.sandbox.midtrans.com/snap/snap.js'}
+        data-client-key={process.env.NEXT_PUBLIC_MIDTRANS_CLIENT_KEY}
+        strategy="afterInteractive"
+      />
       <Header />
       <main className="min-h-screen bg-stayease-canvas px-4 py-10 sm:px-6">
         <div className="mx-auto max-w-6xl">
@@ -175,10 +219,29 @@ export default function CheckoutPage() {
                     <h2 className="mb-4 text-heading text-stayease-ink">Guest information</h2>
                     {paymentError && <p role="alert" className="mb-4 rounded-lg bg-red-50 p-4 text-sm text-stayease-danger">{paymentError}</p>}
                     <GuestForm onSubmit={handleGuestSubmit} />
+                    <section aria-labelledby="addons-heading" className="mt-7 overflow-hidden rounded-xl border border-stayease-border bg-white">
+                      <div className="border-b border-stayease-border px-5 py-4">
+                        <h3 id="addons-heading" className="text-lg font-semibold text-stayease-ink">Enhance your stay</h3>
+                        <p className="mt-1 text-sm text-stayease-inkSoft">Add a few thoughtful extras to your reservation.</p>
+                      </div>
+                      <div className="divide-y divide-stayease-border">
+                        {BOOKING_ADDONS.map((addon) => {
+                          const checked = selectedAddonIds.includes(addon.id);
+                          return <label key={addon.id} className={`flex cursor-pointer items-start gap-3 px-5 py-4 transition-colors ${checked ? 'bg-stayease-goldSoft/40' : 'bg-white hover:bg-stayease-canvas/70'}`}>
+                            <input type="checkbox" checked={checked} onChange={(event) => setSelectedAddonIds((current) => event.target.checked ? [...current, addon.id] : current.filter((id) => id !== addon.id))} className="mt-1 h-4 w-4 rounded border-stayease-border accent-stayease-primary focus:ring-stayease-primary" />
+                            <span className="min-w-0 flex-1">
+                              <span className="block text-sm font-semibold text-stayease-ink">{addon.name}</span>
+                              <span className="mt-1 block text-xs leading-5 text-stayease-inkSoft">{addon.description}{'note' in addon && addon.note ? <span className="mt-1 block font-medium text-stayease-primary">{addon.note}</span> : null}</span>
+                            </span>
+                            <span className="shrink-0 text-right"><PriceDisplay amount={addon.price} size="sm" /><span className="block text-xs text-stayease-inkSoft">{addon.billing === 'per-night' ? 'per night' : 'one-time'}</span></span>
+                          </label>;
+                        })}
+                      </div>
+                    </section>
                     {creatingBooking && <p role="status" className="mt-3 text-sm text-slate-600">Reserving your room...</p>}
                   </section>
                   <aside>
-                    <BookingSummary roomName={roomName} checkInDate={checkIn} checkOutDate={checkOut} nights={nights} guests={guests} pricePerNight={pricePerNight} />
+                    <BookingSummary roomName={roomName} checkInDate={checkIn} checkOutDate={checkOut} nights={nights} guests={guests} pricePerNight={pricePerNight} order={currentOrder} />
                   </aside>
                 </div>
               )}
@@ -192,12 +255,19 @@ export default function CheckoutPage() {
                       <p><span className="font-semibold text-stayease-ink">Email:</span> {guestData.email}</p>
                       <p><span className="font-semibold text-stayease-ink">Phone:</span> {guestData.phone}</p>
                     </div>
+                    <p className="mb-4 rounded-xl border border-stayease-border bg-white p-4 text-sm text-stayease-inkSoft">Your selected extras and total are saved with this booking and will carry through to payment and confirmation.</p>
                     <PaymentMethod onPay={handlePayWithMidtrans} loading={startingPayment} />
+                    <form onSubmit={handleManualProof} className="mt-4 rounded-xl border border-stayease-border bg-white p-5">
+                      <h3 className="text-sm font-semibold text-stayease-ink">Already transferred manually?</h3>
+                      <p className="mt-1 text-xs leading-5 text-stayease-inkSoft">Upload your payment receipt for the hotel team to review. JPG, PNG, or WebP up to 1.5 MB.</p>
+                      <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => setManualProof(event.target.files?.[0] ?? null)} className="mt-4 block w-full text-sm text-stayease-inkSoft file:mr-3 file:rounded-full file:border-0 file:bg-stayease-canvas file:px-4 file:py-2 file:text-xs file:font-semibold file:text-stayease-ink hover:file:bg-stayease-goldSoft/60" />
+                      <button type="submit" disabled={!manualProof || submittingProof} className="mt-4 min-h-10 rounded-full border border-stayease-border px-4 text-sm font-semibold text-stayease-ink transition hover:bg-stayease-canvas disabled:cursor-not-allowed disabled:opacity-50">{submittingProof ? 'Submitting proof...' : 'Submit transfer proof'}</button>
+                    </form>
                     {paymentError && <p role="alert" className="mt-4 rounded-lg bg-red-50 p-4 text-sm text-stayease-danger">{paymentError}</p>}
                     <p className="mt-3 text-xs text-slate-500">Booking reference: {bookingId}</p>
                   </section>
                   <aside>
-                    <BookingSummary roomName={roomName} checkInDate={checkIn} checkOutDate={checkOut} nights={nights} guests={guests} pricePerNight={pricePerNight} />
+                    <BookingSummary roomName={roomName} checkInDate={checkIn} checkOutDate={checkOut} nights={nights} guests={guests} pricePerNight={pricePerNight} order={orderSnapshot ?? currentOrder} />
                   </aside>
                 </div>
               )}

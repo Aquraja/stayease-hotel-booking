@@ -3,6 +3,7 @@ import { auth } from "@/auth";
 import { db } from "@/lib/db";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
 import { TrendChart } from "@/components/dashboard/TrendChart";
+import { hasPermission, isAppRole } from "@/lib/roles";
 
 const currencyFormat = new Intl.NumberFormat("id-ID", {
   style: "currency",
@@ -44,7 +45,7 @@ export default async function DashboardReportsPage({
 }) {
   const session = await auth();
   if (!session?.user?.id) redirect("/login");
-  if (session.user.role !== "ADMIN") redirect("/dashboard");
+  if (!isAppRole(session.user.role) || !hasPermission(session.user.role, "reports")) redirect("/admin");
 
   const today = new Date();
   const period = searchParams?.period === "last-month" || searchParams?.period === "custom"
@@ -118,7 +119,7 @@ export default async function DashboardReportsPage({
   ];
 
   return (
-    <DashboardShell activeMenu="Reports" title="Reports & analytics" description="Review reservation and revenue summaries for the selected period." userName={session.user.name ?? "Administrator"} userEmail={session.user.email ?? undefined}>
+    <DashboardShell activeMenu="Reports" title="Reports & analytics" description="Review reservation and revenue summaries for the selected period." userName={session.user.name ?? "Administrator"} userEmail={session.user.email ?? undefined} userRole={session.user.role as "ADMIN" | "MANAGER" | "PETUGAS" | "GUEST"}>
       {!validRange && <p role="alert" className="rounded-xl border border-[#E8D9B3] bg-[#FBF3DF] px-4 py-3 text-sm text-[#72571F]">Choose a valid date range of up to one year to generate a report.</p>}
       <form className="grid gap-x-5 gap-y-4 sm:grid-cols-2 sm:items-end lg:max-w-[900px] lg:grid-cols-[1.05fr_1fr_1fr_auto]">
         <label htmlFor="report-period" className="flex min-w-0 flex-col gap-2 text-[11px] font-semibold uppercase tracking-wide text-[#514B42]">

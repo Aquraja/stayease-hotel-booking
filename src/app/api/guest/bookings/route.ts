@@ -19,7 +19,7 @@ export async function GET() {
       where: { userId: session.user.id },
       include: {
         items: { include: { room: true } },
-        payment: true,
+        payment: { select: { amount: true, status: true, paymentMethod: true, paidAt: true, createdAt: true } },
       },
       orderBy: { createdAt: "desc" },
     });

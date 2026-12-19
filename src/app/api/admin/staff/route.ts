@@ -13,6 +13,7 @@ const StaffInputSchema = z.object({
   password: z.string().min(6).max(100),
   phone: z.string().trim().min(1).max(20).optional().nullable(),
   role: z.enum(["ADMIN", "MANAGER", "PETUGAS"]),
+  shift: z.enum(["Morning", "Afternoon", "Night"]).optional(),
   isActive: z.boolean().default(true),
 }).strict();
 
@@ -33,7 +34,9 @@ export async function GET() {
       select: { id: true, email: true, name: true, phone: true, role: true, isActive: true, createdAt: true },
       orderBy: { createdAt: "desc" },
     });
-    return NextResponse.json({ staff });
+    const shiftSettings = await db.systemSettings.findMany({ where: { key: { startsWith: "staff-shift:" } } });
+    const shifts = new Map(shiftSettings.map((setting) => [setting.key.slice("staff-shift:".length), setting.value]));
+    return NextResponse.json({ staff: staff.map((member) => ({ ...member, shift: shifts.get(member.id) ?? null })) });
   } catch (error) {
     console.error("Error loading staff:", error);
     return NextResponse.json({ error: "Unable to load staff list" }, { status: 500 });
@@ -58,18 +61,28 @@ export async function POST(request: Request) {
 
   try {
     const hashedPassword = await hash(parsed.data.password, 10);
-    const staff = await db.user.create({
-      data: {
-        email: parsed.data.email,
-        name: parsed.data.name,
-        password: hashedPassword,
-        phone: parsed.data.phone,
-        role: parsed.data.role,
-        isActive: parsed.data.isActive,
-      },
-      select: { id: true, email: true, name: true, phone: true, role: true, isActive: true, createdAt: true },
+    const staff = await db.$transaction(async (transaction) => {
+      const member = await transaction.user.create({
+        data: {
+          email: parsed.data.email,
+          name: parsed.data.name,
+          password: hashedPassword,
+          phone: parsed.data.phone,
+          role: parsed.data.role,
+          isActive: parsed.data.isActive,
+        },
+        select: { id: true, email: true, name: true, phone: true, role: true, isActive: true, createdAt: true },
+      });
+      if (parsed.data.shift && parsed.data.role === "PETUGAS") {
+        await transaction.systemSettings.upsert({
+          where: { key: `staff-shift:${member.id}` },
+          create: { key: `staff-shift:${member.id}`, value: parsed.data.shift, description: "Staff shift" },
+          update: { value: parsed.data.shift },
+        });
+      }
+      return member;
     });
-    return NextResponse.json({ staff }, { status: 201 });
+    return NextResponse.json({ staff: { ...staff, shift: parsed.data.role === "PETUGAS" ? parsed.data.shift ?? null : null } }, { status: 201 });
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
       return NextResponse.json({ error: "Email already exists" }, { status: 409 });

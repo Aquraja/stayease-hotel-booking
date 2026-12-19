@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
+import { hasPermission, isAppRole } from "@/lib/roles";
 
 function csvCell(value: string | number) {
   return `"${String(value).replace(/"/g, '""')}"`;
@@ -9,7 +10,7 @@ function csvCell(value: string | number) {
 export async function GET(request: Request) {
   const session = await auth();
   if (!session?.user?.id) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  if (session.user.role !== "ADMIN") return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  if (!isAppRole(session.user.role) || !hasPermission(session.user.role, "reports")) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
   const params = new URL(request.url).searchParams;
   const fromValue = params.get("from") ?? "";

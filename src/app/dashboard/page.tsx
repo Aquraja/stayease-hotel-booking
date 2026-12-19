@@ -137,7 +137,8 @@ export default async function DashboardPage() {
     );
   }
 
-  const [rooms, occupiedRooms, revenue, paidBookings] = await Promise.all([
+  const [bookings, rooms, occupiedRooms, revenue, paidBookings] = await Promise.all([
+    db.booking.count(),
     db.room.count(),
     db.room.count({ where: { status: "OCCUPIED" } }),
     db.booking.aggregate({ where: { payment: { is: { status: "PAID" } } }, _sum: { totalPrice: true } }),
@@ -150,7 +151,8 @@ export default async function DashboardPage() {
       <main className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
         <p className="text-sm font-semibold uppercase tracking-widest text-stayease-primary">StayEase · Manager</p>
         <h1 className="mt-2 text-3xl font-bold">Ringkasan operasional</h1>
-        <div className="mt-7 grid gap-4 sm:grid-cols-3">
+        <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <Card className="p-5"><p className="text-sm text-slate-600">Total bookings</p><p className="mt-2 text-2xl font-bold">{bookings}</p></Card>
           <Card className="p-5"><p className="text-sm text-slate-600">Pendapatan terbayar</p><p className="mt-2 text-2xl font-bold">{formatPrice(revenue._sum.totalPrice ?? 0)}</p></Card>
           <Card className="p-5"><p className="text-sm text-slate-600">Okupansi saat ini</p><p className="mt-2 text-3xl font-bold">{occupancy}%</p><p className="text-xs text-slate-500">{occupiedRooms} dari {rooms} kamar</p></Card>
           <Card className="p-5"><p className="text-sm text-slate-600">Pemesanan lunas</p><p className="mt-2 text-3xl font-bold">{paidBookings}</p></Card>
