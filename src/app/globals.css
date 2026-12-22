@@ -152,6 +152,10 @@ button, a { transition: color 180ms ease, background-color 180ms ease, border-co
   transform: translateY(0);
 }
 
+/* Keep the room catalog immediately available on narrow screens. */
+#rooms.scroll-reveal-target { opacity: 1; transform: none; }
+#rooms { scroll-margin-top: 88px; }
+
 @keyframes pageEnter {
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }

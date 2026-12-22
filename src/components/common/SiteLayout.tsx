@@ -25,7 +25,7 @@ export function SiteHeader() {
           <Link href="/#about" className="nav-link font-medium text-stayease-ink hover:text-stayease-primary">About hotel</Link>
           <Link href="/#rooms" className="nav-link font-medium text-stayease-ink hover:text-stayease-primary">{language === "en" ? "Rooms" : "Kamar"}</Link>
           <Link href="/#facilities" className="nav-link font-medium text-stayease-ink hover:text-stayease-primary">Facilities</Link>
-          <Link href="/#rooms" className="nav-link font-medium text-stayease-ink hover:text-stayease-primary">Reviews</Link>
+          <Link href="/#reviews" className="nav-link font-medium text-stayease-ink hover:text-stayease-primary">Reviews</Link>
           <Link href="/hotel" className="nav-link font-medium text-stayease-ink hover:text-stayease-primary">Contact</Link>
           <button type="button" onClick={toggleLanguage} aria-label="Change language" className="rounded-lg border border-stayease-border px-3 py-2 text-xs font-bold text-stayease-ink">{language.toUpperCase()}</button>
           <Link href="/rooms" className="rounded-lg bg-stayease-primary px-4 py-2.5 font-semibold text-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">{language === "en" ? "Book now" : "Pesan"}</Link>
@@ -56,7 +56,7 @@ export function SiteHeader() {
             ["About hotel", "/#about"],
             ["Rooms", "/#rooms"],
             ["Facilities", "/#facilities"],
-            ["Reviews", "/#rooms"],
+            ["Reviews", "/#reviews"],
             ["Contact", "/hotel"],
           ].map(([label, href]) => <Link key={label} href={href} onClick={() => setIsOpen(false)} className="rounded-lg px-3 py-2 text-sm font-medium hover:bg-stayease-canvas">{label}</Link>)}
           {session?.user ? (
