@@ -9,8 +9,9 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
 import { Alert, LoadingSpinner } from "@/components/ui/Feedback";
+import Image from "next/image";
 
-type RoomSummary = { id: string; roomNumber: string; price: number; maxGuests: number; roomType: { name: string } };
+type RoomSummary = { id: string; roomNumber: string; price: number; maxGuests: number; images: string[]; roomType: { name: string } };
 type Profile = { name: string; email: string; phone: string | null; address: string | null };
 
 export function BookingForm({
@@ -148,6 +149,9 @@ export function BookingForm({
           </form>
         </Card>
         <Card className="h-fit p-5 sm:p-7">
+          <div className="relative mb-5 h-44 overflow-hidden rounded-lg bg-stayease-border">
+            <Image src={room.images?.[0] || "https://images.unsplash.com/photo-1631049307264-da0ec9d70304?auto=format&fit=crop&w=900&q=85"} alt={`${room.roomType.name} room`} fill sizes="(max-width: 1024px) 100vw, 35vw" className="object-cover" />
+          </div>
           <p className="text-sm font-semibold uppercase tracking-widest text-stayease-primary">Ringkasan kamar</p>
           <h2 className="mt-3 text-xl font-bold">{room.roomType.name} · Kamar {room.roomNumber}</h2>
           <div className="mt-6 space-y-3 border-b border-slate-200 pb-5 text-sm">

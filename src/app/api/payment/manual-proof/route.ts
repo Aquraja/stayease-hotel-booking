@@ -19,19 +19,17 @@ export async function POST(request: Request) {
 
   try {
     const payment = await db.payment.findFirst({
-      where: { bookingId, booking: { is: { userId: session.user.id, status: "PENDING" } } },
+      where: { bookingId, booking: { is: { userId: session.user.id, status: { in: ["PENDING", "CONFIRMED"] } } } },
     });
     if (!payment) return NextResponse.json({ error: "Pending booking payment not found" }, { status: 404 });
-    if (payment.transactionId) return NextResponse.json({ error: "A Midtrans transaction already exists for this booking" }, { status: 409 });
 
     let metadata: Record<string, unknown> = {};
     try { metadata = payment.metadata ? JSON.parse(payment.metadata) as Record<string, unknown> : {}; } catch { /* legacy empty metadata */ }
-    if (metadata.origin === "MIDTRANS") return NextResponse.json({ error: "A Midtrans transaction already exists for this booking" }, { status: 409 });
     const bytes = Buffer.from(await file.arrayBuffer());
     const proofDataUrl = `data:${file.type};base64,${bytes.toString("base64")}`;
     await db.payment.update({
       where: { id: payment.id },
-      data: { status: "PENDING", metadata: JSON.stringify({ ...metadata, origin: "MANUAL", proofDataUrl }) },
+      data: { metadata: JSON.stringify({ ...metadata, origin: metadata.origin ?? "MANUAL", proofDataUrl }) },
     });
     return NextResponse.json({ received: true }, { status: 201 });
   } catch (error) {

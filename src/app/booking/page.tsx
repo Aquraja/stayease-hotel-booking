@@ -17,6 +17,7 @@ type Step = 'guest-info' | 'payment';
 type CheckoutRoom = {
   roomNumber: string;
   price: number;
+  images: string[];
   roomType: { name: string };
 };
 
@@ -51,6 +52,7 @@ export default function CheckoutPage() {
   const [orderSnapshot, setOrderSnapshot] = useState<BookingOrderSnapshot | null>(null);
   const [manualProof, setManualProof] = useState<File | null>(null);
   const [submittingProof, setSubmittingProof] = useState(false);
+  const [midtransResult, setMidtransResult] = useState<"paid" | "pending" | null>(null);
 
   useEffect(() => {
     if (!roomId) {
@@ -136,8 +138,8 @@ export default function CheckoutPage() {
       if (typeof result.token !== 'string') throw new Error('Midtrans did not return a payment token.');
       if (!window.snap) throw new Error('Secure payment is still loading. Please try again.');
       window.snap.pay(result.token, {
-        onSuccess: () => { window.location.assign(`/booking/success?bookingCode=${encodeURIComponent(bookingId)}`); },
-        onPending: () => { window.location.assign(`/booking/success?bookingCode=${encodeURIComponent(bookingId)}`); },
+        onSuccess: () => { setMidtransResult("paid"); setStartingPayment(false); },
+        onPending: () => { setMidtransResult("pending"); setStartingPayment(false); },
         onError: () => { setPaymentError('Midtrans could not complete the payment. Please try again.'); setStartingPayment(false); },
         onClose: () => { setStartingPayment(false); },
       });
@@ -241,7 +243,7 @@ export default function CheckoutPage() {
                     {creatingBooking && <p role="status" className="mt-3 text-sm text-slate-600">Reserving your room...</p>}
                   </section>
                   <aside>
-                    <BookingSummary roomName={roomName} checkInDate={checkIn} checkOutDate={checkOut} nights={nights} guests={guests} pricePerNight={pricePerNight} order={currentOrder} />
+                    <BookingSummary roomName={roomName} checkInDate={checkIn} checkOutDate={checkOut} nights={nights} guests={guests} pricePerNight={pricePerNight} order={currentOrder} image={roomData.images?.[0]} />
                   </aside>
                 </div>
               )}
@@ -257,17 +259,18 @@ export default function CheckoutPage() {
                     </div>
                     <p className="mb-4 rounded-xl border border-stayease-border bg-white p-4 text-sm text-stayease-inkSoft">Your selected extras and total are saved with this booking and will carry through to payment and confirmation.</p>
                     <PaymentMethod onPay={handlePayWithMidtrans} loading={startingPayment} />
+                    {midtransResult && <p role="status" className="mb-4 rounded-xl border border-stayease-border bg-white p-4 text-sm text-stayease-ink">{midtransResult === "paid" ? "Pembayaran berhasil. Unggah bukti atau tangkapan layar transaksi untuk arsip hotel sebelum melanjutkan." : "Pembayaran sedang diproses. Kamu tetap bisa mengunggah bukti transaksi di sini."}</p>}
                     <form onSubmit={handleManualProof} className="mt-4 rounded-xl border border-stayease-border bg-white p-5">
-                      <h3 className="text-sm font-semibold text-stayease-ink">Already transferred manually?</h3>
-                      <p className="mt-1 text-xs leading-5 text-stayease-inkSoft">Upload your payment receipt for the hotel team to review. JPG, PNG, or WebP up to 1.5 MB.</p>
+                      <h3 className="text-sm font-semibold text-stayease-ink">Unggah bukti pembayaran</h3>
+                      <p className="mt-1 text-xs leading-5 text-stayease-inkSoft">Bukti akan tersimpan pada transaksi dan bisa dilihat tim admin/petugas. JPG, PNG, atau WebP maksimal 1,5 MB.</p>
                       <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => setManualProof(event.target.files?.[0] ?? null)} className="mt-4 block w-full text-sm text-stayease-inkSoft file:mr-3 file:rounded-full file:border-0 file:bg-stayease-canvas file:px-4 file:py-2 file:text-xs file:font-semibold file:text-stayease-ink hover:file:bg-stayease-goldSoft/60" />
-                      <button type="submit" disabled={!manualProof || submittingProof} className="mt-4 min-h-10 rounded-full border border-stayease-border px-4 text-sm font-semibold text-stayease-ink transition hover:bg-stayease-canvas disabled:cursor-not-allowed disabled:opacity-50">{submittingProof ? 'Submitting proof...' : 'Submit transfer proof'}</button>
+                      <button type="submit" disabled={!manualProof || submittingProof} className="mt-4 min-h-10 rounded-full border border-stayease-border px-4 text-sm font-semibold text-stayease-ink transition hover:bg-stayease-canvas disabled:cursor-not-allowed disabled:opacity-50">{submittingProof ? 'Menyimpan bukti...' : 'Simpan bukti pembayaran'}</button>
                     </form>
                     {paymentError && <p role="alert" className="mt-4 rounded-lg bg-red-50 p-4 text-sm text-stayease-danger">{paymentError}</p>}
                     <p className="mt-3 text-xs text-slate-500">Booking reference: {bookingId}</p>
                   </section>
                   <aside>
-                    <BookingSummary roomName={roomName} checkInDate={checkIn} checkOutDate={checkOut} nights={nights} guests={guests} pricePerNight={pricePerNight} order={orderSnapshot ?? currentOrder} />
+                    <BookingSummary roomName={roomName} checkInDate={checkIn} checkOutDate={checkOut} nights={nights} guests={guests} pricePerNight={pricePerNight} order={orderSnapshot ?? currentOrder} image={roomData.images?.[0]} />
                   </aside>
                 </div>
               )}

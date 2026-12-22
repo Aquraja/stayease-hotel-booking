@@ -57,6 +57,21 @@ async function main() {
       update: { description: "King bed · 2 guests · 40 m² · Private balcony, jacuzzi · Romantic Pick", maxGuests: 2, basePrice: 1650000 },
       create: { name: "Honeymoon Suite", description: "King bed · 2 guests · 40 m² · Private balcony, jacuzzi · Romantic Pick", maxGuests: 2, basePrice: 1650000 },
     });
+    const vipType = await db.roomType.upsert({
+      where: { name: "VIP Suite" },
+      update: { description: "Premium king suite · private lounge · panoramic city view", maxGuests: 2, basePrice: 2800000 },
+      create: { name: "VIP Suite", description: "Premium king suite · private lounge · panoramic city view", maxGuests: 2, basePrice: 2800000 },
+    });
+    const executiveType = await db.roomType.upsert({
+      where: { name: "Executive Room" },
+      update: { description: "Spacious executive room · workspace · lounge access", maxGuests: 2, basePrice: 1850000 },
+      create: { name: "Executive Room", description: "Spacious executive room · workspace · lounge access", maxGuests: 2, basePrice: 1850000 },
+    });
+    const presidentialType = await db.roomType.upsert({
+      where: { name: "Presidential Suite" },
+      update: { description: "Signature suite · separate living room · premium amenities", maxGuests: 4, basePrice: 4500000 },
+      create: { name: "Presidential Suite", description: "Signature suite · separate living room · premium amenities", maxGuests: 4, basePrice: 4500000 },
+    });
 
     // Create test users
     const hashedPassword = await hash("123456", 10);
@@ -219,6 +234,30 @@ async function main() {
           },
         },
       });
+    }
+
+    const extraRooms = [
+      { roomNumber: "DELUXE-02", type: deluxeData, price: 650000, maxGuests: 2, image: "https://images.unsplash.com/photo-1566665797739-1674de7a421a?auto=format&fit=crop&w=1200&q=85" },
+      { roomNumber: "DELUXE-03", type: deluxeData, price: 720000, maxGuests: 2, image: "https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1200&q=85" },
+      { roomNumber: "SUITE-02", type: suiteData, price: 1250000, maxGuests: 4, image: "https://images.unsplash.com/photo-1590490359683-658d3d23f972?auto=format&fit=crop&w=1200&q=85" },
+      { roomNumber: "SUITE-03", type: suiteData, price: 1450000, maxGuests: 4, image: "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=1200&q=85" },
+      { roomNumber: "STUDIO-02", type: studioType, price: 520000, maxGuests: 1, image: "https://images.unsplash.com/photo-1595576508898-0ad5c879a061?auto=format&fit=crop&w=1200&q=85" },
+      { roomNumber: "TWIN-02", type: twinType, price: 760000, maxGuests: 2, image: "https://images.unsplash.com/photo-1631049307264-da0ec9d70304?auto=format&fit=crop&w=1200&q=85" },
+      { roomNumber: "DELUXE-04", type: deluxeData, price: 780000, maxGuests: 2, image: "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=1200&q=85" },
+      { roomNumber: "DELUXE-05", type: deluxeData, price: 820000, maxGuests: 2, image: "https://images.unsplash.com/photo-1595576508898-0ad5c879a061?auto=format&fit=crop&w=1200&q=85" },
+      { roomNumber: "SUITE-04", type: suiteData, price: 1550000, maxGuests: 4, image: "https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1200&q=85" },
+      { roomNumber: "HONEYMOON-02", type: honeymoonType, price: 1850000, maxGuests: 2, image: "https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1200&q=85" },
+      { roomNumber: "VIP-01", type: vipType, price: 2800000, maxGuests: 2, image: "https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1200&q=85" },
+      { roomNumber: "VIP-02", type: vipType, price: 3100000, maxGuests: 2, image: "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=1200&q=85" },
+      { roomNumber: "VIP-03", type: vipType, price: 3300000, maxGuests: 2, image: "https://images.unsplash.com/photo-1590490359683-658d3d23f972?auto=format&fit=crop&w=1200&q=85" },
+      { roomNumber: "EXEC-01", type: executiveType, price: 1850000, maxGuests: 2, image: "https://images.unsplash.com/photo-1566665797739-1674de7a421a?auto=format&fit=crop&w=1200&q=85" },
+      { roomNumber: "EXEC-02", type: executiveType, price: 2100000, maxGuests: 2, image: "https://images.unsplash.com/photo-1590490359683-658d3d23f972?auto=format&fit=crop&w=1200&q=85" },
+      { roomNumber: "PRES-01", type: presidentialType, price: 4500000, maxGuests: 4, image: "https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1200&q=85" },
+      { roomNumber: "PRES-02", type: presidentialType, price: 5200000, maxGuests: 4, image: "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=1200&q=85" },
+    ];
+    for (const room of extraRooms) {
+      const exists = await db.room.findFirst({ where: { hotelId: hotelData.id, roomNumber: room.roomNumber } });
+      if (!exists) await db.room.create({ data: { roomNumber: room.roomNumber, hotelId: hotelData.id, roomTypeId: room.type.id, floor: 2, price: room.price, maxGuests: room.maxGuests, images: [room.image] } });
     }
 
     console.log("✓ Seed complete");

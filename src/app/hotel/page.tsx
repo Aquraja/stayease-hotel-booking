@@ -2,8 +2,13 @@ import { db } from "@/lib/db";
 import { SiteLayout } from "@/components/common/SiteLayout";
 import { Card } from "@/components/ui/Card";
 import { ContactForm } from "@/components/common/contact-form";
+import { Wifi, Waves, Utensils, Dumbbell, CarFront, Clock3, ShieldCheck, Sparkles, MapPin } from "lucide-react";
 
 export const dynamic = "force-dynamic";
+const defaultFacilities = [
+  ["Kolam renang", Waves], ["Restoran & sarapan", Utensils], ["Wi-Fi gratis", Wifi], ["Pusat kebugaran", Dumbbell],
+  ["Parkir tamu", CarFront], ["Resepsionis 24 jam", Clock3], ["Keamanan & kebersihan", ShieldCheck], ["Layanan kamar", Sparkles], ["Lokasi strategis", MapPin],
+] as const;
 
 export default async function HotelPage() {
   const hotel = await db.hotel.findFirst({ include: { amenities: { orderBy: { name: "asc" } } } });
@@ -15,13 +20,14 @@ export default async function HotelPage() {
         <h1 className="mt-2 text-4xl font-bold">{hotel?.name ?? "Tentang hotel kami"}</h1>
         <p className="mt-4 max-w-3xl leading-7 text-slate-600">{hotel?.description ?? "StayEase membantu Anda menemukan kamar yang nyaman dengan proses pemesanan yang mudah. Informasi hotel akan diperbarui setelah data hotel dikonfigurasi."}</p>
 
-        <section className="mt-9">
-          <h2 className="text-2xl font-bold">Fasilitas</h2>
+        <section id="facilities" className="mt-9 scroll-mt-24">
+          <h2 className="text-2xl font-bold">Fasilitas hotel</h2>
+          <p className="mt-2 text-sm leading-6 text-slate-600">Kenyamanan lengkap untuk perjalanan bisnis maupun liburan keluarga.</p>
           {hotel?.amenities.length ? (
             <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {hotel.amenities.map((amenity) => <li key={amenity.id} className="rounded-xl border border-slate-200 bg-white p-4">{amenity.name}</li>)}
+              {hotel.amenities.map((amenity) => { const Icon = defaultFacilities.find(([name]) => amenity.name.toLowerCase().includes(name.toLowerCase().split(" ")[0]))?.[1] ?? Sparkles; return <li key={amenity.id} className="flex items-center gap-4 rounded-xl border border-stayease-border bg-white p-5 shadow-sm"><span className="grid h-11 w-11 place-items-center rounded-lg bg-stayease-canvas text-stayease-primary"><Icon size={21}/></span><span className="font-semibold">{amenity.name}</span></li>; })}
             </ul>
-          ) : <p className="mt-3 text-slate-600">Informasi fasilitas akan segera tersedia.</p>}
+          ) : <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{defaultFacilities.map(([name, Icon]) => <li key={name} className="flex items-center gap-4 rounded-xl border border-stayease-border bg-white p-5 shadow-sm"><span className="grid h-11 w-11 place-items-center rounded-lg bg-stayease-canvas text-stayease-primary"><Icon size={21}/></span><span className="font-semibold">{name}</span></li>)}</ul>}
         </section>
 
         <section className="mt-9 grid gap-5 md:grid-cols-2">
@@ -33,8 +39,9 @@ export default async function HotelPage() {
           </Card>
           <Card className="p-6">
             <h2 className="text-xl font-bold">Kontak & pertanyaan</h2>
-            {hotel?.phone && <p className="mt-4 text-slate-600">Telepon: <a className="font-medium text-stayease-primary hover:underline" href={`tel:${hotel.phone}`}>{hotel.phone}</a></p>}
-            {hotel?.email ? <><p className="mt-2 text-slate-600">Email: <a className="font-medium text-stayease-primary hover:underline" href={`mailto:${hotel.email}`}>{hotel.email}</a></p><ContactForm email={hotel.email} /></> : <p className="mt-4 text-slate-600">Kontak hotel belum dikonfigurasi.</p>}
+            <p className="mt-4 text-slate-600">Telepon: <a className="font-medium text-stayease-primary hover:underline" href={`tel:${hotel?.phone ?? "+62-21-1234567"}`}>{hotel?.phone ?? "+62-21-1234567"}</a></p>
+            <p className="mt-2 text-slate-600">Email: <a className="font-medium text-stayease-primary hover:underline" href={`mailto:${hotel?.email ?? "info@stayease.local"}`}>{hotel?.email ?? "info@stayease.local"}</a></p>
+            <ContactForm email={hotel?.email ?? "info@stayease.local"} />
           </Card>
         </section>
       </main>

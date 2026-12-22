@@ -27,6 +27,7 @@ export function RoomCard({
   className = "",
 }: RoomCardProps) {
   const formattedPrice = new Intl.NumberFormat("id-ID").format(price);
+  const roomPhoto = image || `https://images.unsplash.com/photo-${["1631049307264-da0ec9d70304", "1590490359683-658d3d23f972", "1611892440504-42a792e24d32", "1566665797739-1674de7a421a"][Math.abs(id.split("").reduce((sum, char) => sum + char.charCodeAt(0), 0)) % 4]}?auto=format&fit=crop&w=1000&q=85`;
   const roomDetails = [
     bedType,
     `${guests} ${guests === 1 ? "guest" : "guests"}`,
@@ -37,9 +38,9 @@ export function RoomCard({
   return (
     <Card className={`room-card group h-full overflow-hidden rounded-xl border-stayease-border p-0 transition duration-300 hover:-translate-y-1 hover:scale-[1.02] hover:shadow-xl ${className}`}>
       <div className="relative h-[220px] overflow-hidden bg-stayease-border">
-        {image && (
+        {(
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={image} alt={name} className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+          <img src={roomPhoto} alt={name} className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
         )}
       </div>
       <div className="p-5">

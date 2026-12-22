@@ -11,7 +11,7 @@
     "db:push" : "node scripts/prisma-env.js db push",
     "db:generate": "node scripts/prisma-env.js generate",
     "db:migrate": "node scripts/prisma-env.js migrate dev",
-    "db:seed": "ts-node prisma/seed.ts",
+    "db:seed": "node scripts/seed.js",
     "db:studio": "prisma studio",
     "type-check": "tsc --noEmit"
   },

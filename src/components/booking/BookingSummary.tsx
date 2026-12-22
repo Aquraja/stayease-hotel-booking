@@ -1,6 +1,7 @@
 import { format } from "date-fns";
 import { Card, PriceDisplay } from "@/components/ui";
 import { BookingOrderSnapshot, calculateBookingOrder } from "@/lib/booking-addons";
+import Image from "next/image";
 
 export interface BookingSummaryProps {
   roomName: string;
@@ -11,6 +12,7 @@ export interface BookingSummaryProps {
   guests?: number;
   taxPercentage?: number;
   order?: BookingOrderSnapshot;
+  image?: string;
 }
 
 export function BookingSummary({
@@ -22,12 +24,16 @@ export function BookingSummary({
   guests,
   taxPercentage = 10,
   order,
+  image,
 }: BookingSummaryProps) {
   const calculatedOrder = calculateBookingOrder(pricePerNight, nights, []);
   const summary = order ?? calculatedOrder;
 
   return (
     <Card className="space-y-4 border-stayease-border bg-stayease-canvas p-6 hover:shadow-sm">
+      <div className="relative -mx-2 -mt-2 h-40 overflow-hidden rounded-lg bg-stayease-border">
+        <Image src={image || "https://images.unsplash.com/photo-1631049307264-da0ec9d70304?auto=format&fit=crop&w=900&q=85"} alt={`${roomName} room`} fill sizes="(max-width: 1024px) 100vw, 30vw" className="object-cover" />
+      </div>
       <section aria-labelledby="booking-summary-room">
         <h2 id="booking-summary-room" className="text-heading font-semibold text-stayease-ink">
           {roomName}

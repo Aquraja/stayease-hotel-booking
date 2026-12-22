@@ -40,6 +40,9 @@ export function BrowseRooms({ initialSearch }: { initialSearch: InitialSearch })
   const [guests, setGuests] = useState(initialSearch.guests || "2");
   const [page, setPage] = useState(1);
   const [pages, setPages] = useState(1);
+  const [language, setLanguage] = useState<"en" | "id">("en");
+
+  useEffect(() => { if (window.localStorage.getItem("stayease-language") === "id") setLanguage("id"); const onStorage = () => setLanguage(window.localStorage.getItem("stayease-language") === "id" ? "id" : "en"); window.addEventListener("storage", onStorage); window.addEventListener("stayease-language-change", onStorage); return () => { window.removeEventListener("storage", onStorage); window.removeEventListener("stayease-language-change", onStorage); }; }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -87,8 +90,8 @@ export function BrowseRooms({ initialSearch }: { initialSearch: InitialSearch })
   return (
     <main>
       <section className="mx-auto max-w-[1200px] px-6 py-12 sm:py-16">
-        <h1 className="font-serif text-[42px] font-bold leading-[1.05] text-stayease-ink sm:text-[56px]">Choose your room</h1>
-        <p className="mt-2 text-[18px] text-[#666666]">Select a room that fits your stay.</p>
+        <h1 className="font-serif text-[42px] font-bold leading-[1.05] text-stayease-ink sm:text-[56px]">{language === "en" ? "Choose your room" : "Pilih kamar Anda"}</h1>
+        <p className="mt-2 text-[18px] text-[#666666]">{language === "en" ? "Select a room that fits your stay." : "Pilih kamar yang sesuai dengan kebutuhan Anda."}</p>
 
         <div className="mt-8 grid grid-cols-1 items-end gap-3 rounded-xl border border-stayease-border bg-white p-4 sm:grid-cols-2 lg:grid-cols-4">
           <div className="min-w-[150px] flex-1">
@@ -105,11 +108,11 @@ export function BrowseRooms({ initialSearch }: { initialSearch: InitialSearch })
               {[1, 2, 3, 4, 5, 6].map((count) => <option key={count} value={count}>{count} {count === 1 ? "Guest" : "Guests"}</option>)}
             </select>
           </div>
-          <label htmlFor="room-type" className="text-xs font-semibold text-stayease-ink">Room type<select id="room-type" value={roomTypeId} onChange={(event) => { setRoomTypeId(event.target.value); setPage(1); }} className="mt-1 h-11 w-full rounded-lg border border-stayease-border bg-white px-3 text-sm"><option value="">All room types</option>{roomTypes.map((type) => <option key={type.id} value={type.id}>{type.name}</option>)}</select></label>
+          <label htmlFor="room-type" className="text-xs font-semibold text-stayease-ink">{language === "en" ? "Room type" : "Tipe kamar"}<select id="room-type" value={roomTypeId} onChange={(event) => { setRoomTypeId(event.target.value); setPage(1); }} className="mt-1 h-11 w-full rounded-lg border border-stayease-border bg-white px-3 text-sm"><option value="">{language === "en" ? "All room types" : "Semua tipe kamar"}</option>{roomTypes.map((type) => <option key={type.id} value={type.id}>{type.name}</option>)}</select></label>
           <label htmlFor="min-price" className="text-xs font-semibold text-stayease-ink">Min price<input id="min-price" type="number" min="0" value={minPrice} onChange={(event) => { setMinPrice(event.target.value); setPage(1); }} className="mt-1 h-11 w-full rounded-lg border border-stayease-border px-3 text-sm" placeholder="Any" /></label>
           <label htmlFor="max-price" className="text-xs font-semibold text-stayease-ink">Max price<input id="max-price" type="number" min="0" value={maxPrice} onChange={(event) => { setMaxPrice(event.target.value); setPage(1); }} className="mt-1 h-11 w-full rounded-lg border border-stayease-border px-3 text-sm" placeholder="Any" /></label>
           <label htmlFor="sort-price" className="text-xs font-semibold text-stayease-ink">Sort by price<select id="sort-price" value={sort} onChange={(event) => { setSort(event.target.value); setPage(1); }} className="mt-1 h-11 w-full rounded-lg border border-stayease-border bg-white px-3 text-sm"><option value="price_asc">Lowest first</option><option value="price_desc">Highest first</option></select></label>
-          <button type="button" onClick={() => { setCheckInDate(""); setCheckOutDate(""); setGuests("2"); setRoomTypeId(""); setMinPrice(""); setMaxPrice(""); setSort("price_asc"); setPage(1); }} className="h-11 rounded-lg border border-stayease-border bg-white px-5 text-sm font-semibold text-stayease-ink hover:bg-stayease-canvas">Reset filters</button>
+          <button type="button" onClick={() => { setCheckInDate(""); setCheckOutDate(""); setGuests("2"); setRoomTypeId(""); setMinPrice(""); setMaxPrice(""); setSort("price_asc"); setPage(1); }} className="h-11 rounded-lg border border-stayease-border bg-white px-5 text-sm font-semibold text-stayease-ink hover:bg-stayease-canvas">{language === "en" ? "Reset filters" : "Atur ulang filter"}</button>
         </div>
 
         {error ? <p role="alert" className="mt-6 rounded-lg bg-rose-50 p-4 text-rose-700">{error}</p> : loading ? <LoadingSpinner label="Mencari kamar..." /> : rooms.length === 0 ? (
@@ -128,7 +131,7 @@ export function BrowseRooms({ initialSearch }: { initialSearch: InitialSearch })
                   <article key={room.id} className="group h-full overflow-hidden rounded-card border border-stayease-border bg-white transition duration-300 hover:-translate-y-1 hover:shadow-lg">
                       <Link href={getRoomDetailHref(room.id)} className="block">
                       <div className="relative h-[220px] overflow-hidden bg-stayease-canvas">
-                        {room.images[0] ? <Image src={room.images[0]} alt={room.roomType.name} fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" className="object-cover transition duration-300 group-hover:scale-105" /> : <div className="grid h-full place-items-center text-sm text-stayease-ink/50">Photo not available</div>}
+                        <Image src={room.images[0] || `https://images.unsplash.com/photo-${["1631049307264-da0ec9d70304", "1590490359683-658d3d23f972", "1611892440504-42a792e24d32", "1566665797739-1674de7a421a"][room.roomNumber.length % 4]}?auto=format&fit=crop&w=1000&q=85`} alt={room.roomType.name} fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" className="object-cover transition duration-300 group-hover:scale-105" />
                       </div>
                       <div className="p-6">
                         <h2 className="font-serif text-[24px] font-bold text-stayease-ink">{room.roomType.name} · Room {room.roomNumber}</h2>
