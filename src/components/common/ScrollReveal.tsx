@@ -22,13 +22,15 @@ export function ScrollReveal({
     }
 
     const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("is-visible");
-          observer.unobserve(entry.target);
-        }
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        });
       },
-      { threshold: 0.25 },
+      { threshold: 0.05, rootMargin: "0px 0px -32px 0px" },
     );
 
     sections.forEach((section) => {

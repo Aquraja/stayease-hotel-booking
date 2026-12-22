@@ -36,10 +36,11 @@ function Photo({ src, alt, className = "" }: { src: string; alt: string; classNa
 
 export default async function HomePage() {
   const hotel = await db.hotel.findFirst({ include: { amenities: { orderBy: { name: "asc" } } } });
-  const [featuredRooms, reviews] = await Promise.all([
-    db.room.findMany({ where: { status: "AVAILABLE" }, include: { roomType: true, amenities: { include: { amenity: true } } }, orderBy: { price: "asc" }, take: 8 }),
+  const [availableRooms, reviews] = await Promise.all([
+    db.room.findMany({ where: { status: "AVAILABLE" }, include: { roomType: true, amenities: { include: { amenity: true } } }, orderBy: { price: "asc" } }),
     hotel ? db.review.findMany({ where: { room: { is: { hotelId: hotel.id } } }, include: { user: { select: { name: true } }, room: { include: { roomType: true } } }, orderBy: { createdAt: "desc" }, take: 3 }) : Promise.resolve([]),
   ]);
+  const featuredRooms = Array.from(new Map(availableRooms.map((room) => [room.roomTypeId, room])).values());
   const amenities = hotel?.amenities ?? [];
   const address = hotel ? [hotel.address, hotel.city, hotel.province, hotel.country].filter(Boolean).join(", ") : "Jakarta, Indonesia";
 
